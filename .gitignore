@@ -11,3 +11,6 @@ frontend/.angular/
 # Environment / OS
 .env
 .DS_Store
+
+# user Data
+__files__
