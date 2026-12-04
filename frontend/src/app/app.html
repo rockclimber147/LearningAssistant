@@ -1,0 +1,9 @@
+<div style="padding: 2rem; font-family: sans-serif;">
+  <h1>LearningAssistant</h1>
+  <div 
+    [style.padding]="'1rem'" 
+    [style.border-radius]="'4px'" 
+    [style.background-color]="status() === 'ok' ? '#d4edda' : '#f8d7da'">
+    <strong>Backend Status:</strong> {{ message() }}
+  </div>
+</div>
