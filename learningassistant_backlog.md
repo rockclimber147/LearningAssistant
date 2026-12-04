@@ -2,9 +2,8 @@
 
 **Project Overview:** A self-hosted, containerized RAG (Retrieval-Augmented Generation) application with a custom Angular frontend, FastAPI backend, and Qdrant vector database. Designed to ingest Markdown notes and PDFs and chat with them using explicit citations and conversation memory.
 
----
-
 ## Epic 1: Infrastructure, Deployment, & Security
+
 *Goal: Establish the containerized environment, define the Azure deployment strategy via Terraform, and secure the application for a single user.*
 
 * **Story 1.1: Containerized Local Environment**
@@ -13,11 +12,13 @@
     * `docker-compose.yml` stands up FastAPI, Angular, and Qdrant.
     * A local volume is mapped for file storage.
     * The API can connect to a locally hosted LLM (e.g., Ollama).
+
 * **Story 1.2: Free-Tier Cloud Infrastructure**
   * **As a** system administrator, **I want to** define my Azure infrastructure using Terraform, **so that** I can reliably deploy the app within free-tier limits.
   * **Acceptance Criteria:**
     * Terraform scripts provision an Azure App Service or basic VM.
     * Budget alerts are configured.
+
 * **Story 1.3: Single-User Authentication**
   * **As the** sole user, **I want to** log in securely to the web interface, **so that** unauthorized users cannot access my notes or use my API resources.
   * **Acceptance Criteria:**
@@ -25,21 +26,22 @@
     * FastAPI implements a simple JWT authentication or session token.
     * Unauthenticated requests to the API or UI are rejected.
 
----
-
 ## Epic 2: Document Management (UI & Storage)
+
 *Goal: Allow the user to upload, manage, and manually sync documents with the AI via the Angular frontend.*
 
 * **Story 2.1: File Upload Interface**
   * **As a** user, **I want to** upload Markdown, PDF, and DOCX files through the Angular UI, **so that** they are stored on the backend file server volume.
   * **Acceptance Criteria:**
     * Drag-and-drop or file-picker component in the UI.
-    * Backend API endpoint accepts files and saves them to the disk volume.
+    * Backend API endpoint accepts files and saves them to the disk volume (`__files__/docs`).
+
 * **Story 2.2: Document Library View**
   * **As a** user, **I want to** see a list of my uploaded files, **so that** I can track what is currently in the system.
   * **Acceptance Criteria:**
     * UI displays a table or list of files with their sync status (e.g., "Vectorized" or "Pending").
     * API endpoint returns the directory contents and metadata.
+
 * **Story 2.3: Manual Vectorization Trigger**
   * **As a** user, **I want to** click a "Sync/Vectorize" button after uploading or editing files, **so that** I control exactly when the database updates and avoid unnecessary processing.
   * **Acceptance Criteria:**
@@ -47,52 +49,94 @@
     * Backend reads the selected file(s), vectors them, and updates their status.
     * *(Future capability noted: auto-sync on save).*
 
----
+## Epic 3: VS Code-Style File Explorer (CRUD & Management)
 
-## Epic 3: AI Data Pipeline (Ingestion & Retrieval)
+*Goal: Transition from a flat file list to a fully recursive, interactive file system managed through Angular and FastAPI.*
+
+* **Story 3.1: Recursive Directory Tree Rendering**
+  * **As a** user, **I want** to see all my files and folders in a collapsible, nested left-hand panel, **so that** I can navigate my workspace easily.
+  * **Acceptance Criteria:**
+    * FastAPI backend crawls the `__files__/docs` directory and returns a nested `FileNode` DTO (containing `name`, `canonical_path`, `is_folder`, and a `children` array).
+    * Angular uses a recursive standalone component to render the nested DTO.
+    * Folders can be toggled open and closed in the UI, preserving their expanded state in a local Angular Signal.
+
+* **Story 3.2: Inline File and Folder Creation**
+  * **As a** user, **I want** to create new Markdown files and subfolders directly within the UI, **so that** I do not have to leave the application to organize my notes.
+  * **Acceptance Criteria:**
+    * Clicking "New File" or "New Folder" on a directory node transforms the node into an inline text `<input>`.
+    * Pressing Enter submits the relative path to a FastAPI POST endpoint.
+    * The backend validates the path to prevent directory traversal attacks (`../`) and physically creates the item on the disk.
+    * If a Markdown file is created, the backend injects a default YAML frontmatter template populating a `MarkdownMetaData` schema (e.g., empty `tags`, `prerequisites`, `related`).
+
+* **Story 3.3: Inline Renaming**
+  * **As a** user, **I want** to right-click and rename any file or folder, **so that** I can correct typos or reorganize my naming conventions.
+  * **Acceptance Criteria:**
+    * The Angular UI provides a context menu or double-click action to enter edit mode on a node.
+    * FastAPI exposes a PUT/PATCH endpoint accepting the `old_path` and `new_path`.
+    * The backend securely extracts the canonical path, stripping any redundant `docs/` prefixes from the incoming frontend payload before executing the OS-level rename operation.
+    * If a folder is renamed, all nested files update their paths in the vector database metadata.
+
+* **Story 3.4: Drag-and-Drop Reorganization**
+  * **As a** user, **I want** to click and drag a file or folder into a different directory, **so that** I can quickly restructure my workspace.
+  * **Acceptance Criteria:**
+    * Angular implements drag-and-drop capabilities on the tree components.
+    * Dropping a node emits an event containing the `source_path` and `destination_folder_path`.
+    * The backend moves the physical file and updates the associated metadata in Qdrant to reflect the new location.
+
+* **Story 3.5: Soft Deletion (Trash System)**
+  * **As a** user, **I want** to delete files and folders, **so that** I can remove outdated notes without losing them permanently by mistake.
+  * **Acceptance Criteria:**
+    * Deleting a node in the UI sends a DELETE request to FastAPI.
+    * Instead of permanently deleting the file, the backend moves the target node to the `__files__/trash` directory.
+    * The backend immediately deletes the corresponding vector chunks from Qdrant so the LLM no longer queries deleted notes.
+
+## Epic 4: AI Data Pipeline (Ingestion & Retrieval)
+
 *Goal: Parse, chunk, and embed documents into the Qdrant vector database, laying the groundwork for accurate RAG.*
 
-* **Story 3.1: Plain Text Parsing and Standardization**
+* **Story 4.1: Plain Text Parsing and Standardization**
   * **As the** backend system, **I want to** extract plain text from Markdown, PDF, and DOCX files, **so that** they can be processed uniformly.
   * **Acceptance Criteria:**
     * Markdown parser strips frontmatter into metadata.
     * PDF/DOCX parser extracts text while ignoring images (for now).
-* **Story 3.2: Semantic Chunking**
+
+* **Story 4.2: Semantic Chunking**
   * **As the** embedding pipeline, **I want to** split documents intelligently (e.g., by Markdown headers or PDF paragraphs), **so that** context isn't lost across chunk boundaries.
   * **Acceptance Criteria:**
     * Markdown files are split at headers (`##`, `###`).
     * PDFs use overlapping character/paragraph chunking.
-* **Story 3.3: Vector Database Upsertion**
+
+* **Story 4.3: Vector Database Upsertion**
   * **As the** backend system, **I want to** convert text chunks to embeddings and store them in Qdrant with metadata, **so that** they can be retrieved during a chat.
   * **Acceptance Criteria:**
     * Integration with an embedding model (local or API).
     * Vectors and metadata (filename, page/header) are saved to Qdrant.
 
----
+## Epic 5: Chat Interface & Memory
 
-## Epic 4: Chat Interface & Memory
 *Goal: Build the interactive chat experience where the user queries their notes, retains conversation context, and views source citations.*
 
-* **Story 4.1: Chat UI and LLM Streaming**
+* **Story 5.1: Chat UI and LLM Streaming**
   * **As a** user, **I want to** ask questions in a chat interface and see the AI's response stream in real-time, **so that** the experience feels responsive.
   * **Acceptance Criteria:**
     * Angular chat interface with input box and message history.
     * Backend uses SSE (Server-Sent Events) or WebSockets to stream the LLM response.
-* **Story 4.2: Conversation Memory (Sessions)**
+
+* **Story 5.2: Conversation Memory (Sessions)**
   * **As a** user, **I want to** create, save, and switch between different chat sessions, **so that** the AI remembers the context of our ongoing conversation.
   * **Acceptance Criteria:**
     * UI sidebar lists past chat sessions.
     * Backend stores chat history (user prompts and AI responses).
     * Previous messages in a session are injected into the prompt context.
-* **Story 4.3: Explicit Citations and Snippets**
+
+* **Story 5.3: Explicit Citations and Snippets**
   * **As a** user, **I want to** see exactly which files and text snippets the AI used to generate its answer, **so that** I can verify the information against my raw notes.
   * **Acceptance Criteria:**
     * Backend returns a list of used metadata (filename, header/page) alongside the LLM response.
     * Angular UI renders clickable or expandable citations at the bottom of the AI's message.
 
----
+## Epic 6: Future Enhancements (Out of Scope for MVP)
 
-## Epic 5: Future Enhancements (Out of Scope for MVP)
-* **Story 5.x:** Image/Diagram extraction and multimodal RAG.
-* **Story 5.x:** Agentic web search (DuckDuckGo integration).
-* **Story 5.x:** Live file-watcher for local background syncing.
+* **Story 6.1:** Image/Diagram extraction and multimodal RAG.
+* **Story 6.2:** Agentic web search (DuckDuckGo integration).
+* **Story 6.3:** Live file-watcher for local background syncing.
