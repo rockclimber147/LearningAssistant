@@ -1,0 +1,58 @@
+<section class="editor-panel" aria-label="Markdown editor">
+  <header class="editor-toolbar">
+    <div class="format-tools" aria-label="Text formatting">
+      <button type="button" aria-label="Bold" title="Bold" (click)="toggleBold()">
+        <strong>B</strong>
+      </button>
+      <button type="button" aria-label="Italic" title="Italic" (click)="toggleItalic()">
+        <em>I</em>
+      </button>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <button type="button" aria-label="Heading 1" title="Heading 1" (click)="toggleHeading(1)">
+        H1
+      </button>
+      <button type="button" aria-label="Heading 2" title="Heading 2" (click)="toggleHeading(2)">
+        H2
+      </button>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <button
+        type="button"
+        aria-label="Bulleted list"
+        title="Bulleted list"
+        (click)="toggleBulletList()"
+      >
+        ≡
+      </button>
+      <button
+        type="button"
+        aria-label="Numbered list"
+        title="Numbered list"
+        (click)="toggleOrderedList()"
+      >
+        1.
+      </button>
+      <button type="button" aria-label="Code block" title="Code block" (click)="toggleCodeBlock()">
+        &lt;/&gt;
+      </button>
+    </div>
+    <div class="save-tools">
+      @if (dirty()) {
+        <span class="dirty-indicator" aria-label="Unsaved changes"></span>
+      }
+      <button
+        class="save-button"
+        type="button"
+        [disabled]="!dirty() || saving()"
+        (click)="saveRequested.emit()"
+      >
+        {{ saving() ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </header>
+  <div class="editor-scroll">
+    <div class="editor-document">
+      <div class="file-breadcrumb">{{ filePath() }}</div>
+      <tiptap-editor [editor]="editor"></tiptap-editor>
+    </div>
+  </div>
+</section>

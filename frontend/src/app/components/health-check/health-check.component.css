@@ -1,0 +1,67 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.health-page {
+  display: grid;
+  min-height: 100%;
+  place-items: start center;
+  padding: 48px 24px;
+}
+
+.health-card {
+  width: min(100%, 560px);
+  padding: 28px;
+  border: 1px solid #34383f;
+  border-radius: 8px;
+  background: #202329;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 18%);
+}
+
+.health-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.health-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e0a84f;
+}
+
+.health-indicator.ok {
+  background: #75c991;
+}
+
+.health-indicator.error {
+  background: #e67575;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #9299a5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.health-message {
+  margin: 24px 0;
+  color: #d7dbe2;
+  line-height: 1.6;
+}
+
+.health-endpoint {
+  color: #9299a5;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+}

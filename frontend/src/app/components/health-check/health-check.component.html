@@ -1,0 +1,13 @@
+<section class="health-page" aria-labelledby="health-title">
+  <div class="health-card">
+    <div class="health-heading">
+      <span class="health-indicator" [class]="status()" aria-hidden="true"></span>
+      <div>
+        <p class="eyebrow">SYSTEM STATUS</p>
+        <h1 id="health-title">Backend health</h1>
+      </div>
+    </div>
+    <p class="health-message" role="status">{{ message() }}</p>
+    <span class="health-endpoint">GET /api/health</span>
+  </div>
+</section>

@@ -1,0 +1,16 @@
+<section class="console-panel" aria-label="Server response console">
+  <header class="console-header">
+    <span>OUTPUT</span>
+    <span class="console-source">SERVER RESPONSES</span>
+  </header>
+  <div class="console-output" role="log" aria-live="polite">
+    @for (message of messages(); track $index) {
+      <p class="console-line" [class.error]="message.isError">
+        <time>{{ message.timestamp }}</time>
+        <span>{{ message.text }}</span>
+      </p>
+    } @empty {
+      <p class="console-empty">Server responses will appear here.</p>
+    }
+  </div>
+</section>

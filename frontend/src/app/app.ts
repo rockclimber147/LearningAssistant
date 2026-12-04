@@ -1,32 +1,14 @@
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { HealthCheckComponent } from './components/health-check/health-check.component';
+import { WorkspaceComponent } from './workspace/workspace.component';
 
 @Component({
   selector: 'app-root',
-  imports: [],
+  imports: [HealthCheckComponent, WorkspaceComponent],
   templateUrl: './app.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.css',
 })
-export class App implements OnInit {
-  private http = inject(HttpClient);
-
-  protected readonly status = signal<'loading' | 'ok' | 'error'>('loading');
-  protected readonly message = signal('Checking backend connection...');
-
-  ngOnInit() {
-    this.http
-      .get<{ status: string; message: string }>('http://localhost:8000/api/health')
-      .subscribe({
-        next: (res) => {
-          this.status.set(res.status as 'ok' | 'error');
-          this.message.set(res.message);
-        },
-        error: (err) => {
-          this.status.set('error');
-          this.message.set('Failed to connect to FastAPI. Check the console.');
-          console.error(err);
-        },
-      });
-  }
+export class App {
+  protected readonly activeTab = signal<'workspace' | 'health'>('workspace');
 }

@@ -1,0 +1,133 @@
+<main class="workspace-shell">
+  <as-split direction="horizontal" unit="percent" [gutterSize]="5">
+    <as-split-area [size]="20" [minSize]="14">
+      <aside class="explorer-pane" aria-label="File explorer">
+        <header class="pane-heading">
+          <span>EXPLORER</span>
+          <div class="explorer-actions">
+            <button
+              type="button"
+              aria-label="New file"
+              title="New file"
+              (click)="beginCreation('file')"
+            >
+              ＋
+            </button>
+            <button
+              type="button"
+              aria-label="New folder"
+              title="New folder"
+              (click)="beginCreation('folder')"
+            >
+              ▱
+            </button>
+            <button
+              type="button"
+              aria-label="Refresh files"
+              title="Refresh files"
+              (click)="refreshTree()"
+            >
+              ↻
+            </button>
+          </div>
+        </header>
+        <div
+          class="workspace-root"
+          [class.drop-target]="isRootDropTarget()"
+          aria-label="Workspace root drop target"
+          title="Drop files or folders here to move them to the workspace root"
+          (dragover)="allowRootDrop($event)"
+          (dragleave)="clearRootDropTarget()"
+          (drop)="dropOnRoot($event)"
+        >
+          LEARNINGASSISTANT
+        </div>
+        @if (creationType(); as type) {
+          <form class="create-item-form" (submit)="createItem($event)">
+            <span aria-hidden="true">{{ type === 'file' ? 'M' : 'D' }}</span>
+            <span class="target-directory">{{ activeDirectory() || 'workspace root' }}</span>
+            <input
+              autofocus
+              [attr.aria-label]="type === 'file' ? 'New Markdown file name' : 'New folder name'"
+              [placeholder]="type === 'file' ? 'filename.md' : 'folder name'"
+              [value]="newItemName()"
+              (input)="updateNewItemName($event)"
+              (keydown.escape)="cancelCreation()"
+            />
+            <button type="submit" aria-label="Create">↵</button>
+          </form>
+        } @else if (renameTarget(); as target) {
+          <form class="create-item-form" (submit)="renameItem($event)">
+            <span aria-hidden="true">R</span>
+            <span class="target-directory">{{ target.name }}</span>
+            <input
+              autofocus
+              aria-label="New file or folder name"
+              [value]="renameName()"
+              (input)="updateRenameName($event)"
+              (keydown.escape)="cancelRename()"
+            />
+            <button type="submit" aria-label="Rename">↵</button>
+          </form>
+        }
+        <nav class="file-tree" aria-label="Workspace files">
+          <app-file-tree
+            [nodes]="files()"
+            [selectedPath]="selectedPath()"
+            [activeDirectory]="activeDirectory()"
+            [expandedFolders]="expandedFolders()"
+            (folderSelected)="toggleFolder($event)"
+            (fileSelected)="openFile($event)"
+            (actionRequested)="handleTreeAction($event)"
+            (moveRequested)="moveItem($event)"
+          ></app-file-tree>
+        </nav>
+      </aside>
+    </as-split-area>
+    <as-split-area [size]="58" [minSize]="34">
+      <as-split direction="vertical" unit="percent" [gutterSize]="5">
+        <as-split-area [size]="76" [minSize]="35">
+          <section class="document-pane">
+            <header class="document-tab">
+              @if (selectedPath()) {
+                <span class="markdown-badge">M</span>
+                <span class="document-name">{{ selectedPath() }}</span>
+                @if (isDirty()) {
+                  <span class="unsaved-marker" aria-label="Unsaved changes"></span>
+                }
+              } @else {
+                <span class="document-name">No file open</span>
+              }
+            </header>
+            @if (isLoading()) {
+              <div class="empty-editor">Loading Markdown file...</div>
+            } @else if (selectedPath()) {
+              <app-markdown-editor
+                [filePath]="selectedPath()!"
+                [content]="loadedMarkdown()"
+                [documentVersion]="documentVersion()"
+                [dirty]="isDirty()"
+                [saving]="isSaving()"
+                (markdownChange)="markdown.set($event)"
+                (saveRequested)="saveMarkdown()"
+              ></app-markdown-editor>
+            } @else {
+              <div class="empty-editor">
+                <span class="empty-editor-mark">M</span>
+                <h1>LearningAssistant</h1>
+                <p>Select a Markdown file from the explorer or create a new one.</p>
+                <button type="button" (click)="beginCreation('file')">Create Markdown file</button>
+              </div>
+            }
+          </section>
+        </as-split-area>
+        <as-split-area [size]="24" [minSize]="12">
+          <app-console-panel [messages]="messages()"></app-console-panel>
+        </as-split-area>
+      </as-split>
+    </as-split-area>
+    <as-split-area [size]="22" [minSize]="16">
+      <app-chat-placeholder></app-chat-placeholder>
+    </as-split-area>
+  </as-split>
+</main>

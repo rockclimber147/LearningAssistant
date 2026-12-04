@@ -1,0 +1,204 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.workspace-shell {
+  height: 100%;
+  min-height: 0;
+  background: #1d1f24;
+}
+
+.explorer-pane,
+.document-pane {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  flex-direction: column;
+  background: #202329;
+}
+
+.pane-heading {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 14px;
+  color: #aeb4be;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.explorer-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.explorer-actions button,
+.create-item-form button {
+  width: 25px;
+  height: 25px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #aeb4be;
+  font-size: 16px;
+}
+
+.explorer-actions button:hover,
+.create-item-form button:hover {
+  background: #373c45;
+  color: #fff;
+}
+
+.workspace-root {
+  min-height: 30px;
+  padding: 8px 10px;
+  border-top: 1px solid #30343a;
+  border-bottom: 1px solid #30343a;
+  color: #d0d4db;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.workspace-root.drop-target {
+  outline: 1px solid #76a7ef;
+  outline-offset: -2px;
+  background: #29394f;
+}
+
+.file-tree {
+  overflow: auto;
+  flex: 1;
+  padding: 6px 0;
+}
+
+.explorer-actions button:focus-visible,
+.create-item-form button:focus-visible,
+.empty-editor button:focus-visible {
+  outline: 2px solid #76a7ef;
+  outline-offset: -2px;
+}
+
+.markdown-badge {
+  color: #7ec6a1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.create-item-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  color: #7ec6a1;
+}
+
+.create-item-form input {
+  width: 100%;
+  min-width: 0;
+  height: 25px;
+  padding: 0 6px;
+  border: 1px solid #5484c5;
+  border-radius: 2px;
+  outline: none;
+  background: #17191d;
+  color: #e3e6eb;
+  font: inherit;
+  font-size: 12px;
+}
+
+.target-directory {
+  overflow: hidden;
+  max-width: 90px;
+  flex: 0 1 auto;
+  color: #9299a5;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.document-tab {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  border-bottom: 1px solid #30343a;
+  background: #25282e;
+  color: #d5d9e0;
+  font-size: 12px;
+}
+
+.document-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unsaved-marker {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #e5bd69;
+}
+
+.empty-editor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #d8dce3;
+  text-align: center;
+}
+
+.empty-editor-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #4b745e;
+  border-radius: 7px;
+  color: #7ec6a1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-weight: 700;
+}
+
+.empty-editor h1 {
+  margin: 16px 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.empty-editor p {
+  margin: 0 0 18px;
+  color: #9299a5;
+  font-size: 12px;
+}
+
+.empty-editor button {
+  padding: 8px 13px;
+  border: 1px solid #4d78bd;
+  border-radius: 4px;
+  background: #3569ad;
+  color: white;
+  font: inherit;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .pane-heading {
+    padding-left: 8px;
+  }
+
+  .explorer-actions {
+    gap: 0;
+  }
+}

@@ -1,0 +1,93 @@
+<div class="tree-surface" (contextmenu)="showBlankMenu($event)" (click)="closeContextMenu()">
+  <ng-template #nodeList let-nodes>
+    @for (node of nodes; track node.canonical_path) {
+      @if (node.is_folder) {
+        <button
+          type="button"
+          class="tree-row folder-row"
+          [class.active-folder]="activeDirectory() === node.canonical_path"
+          [class.drop-target]="draggedOverPath() === node.canonical_path"
+          [class.context-target]="contextMenu()?.node?.canonical_path === node.canonical_path"
+          [draggable]="true"
+          (click)="toggleFolder(node)"
+          (contextmenu)="showNodeMenu($event, node)"
+          (dragstart)="startDrag($event, node)"
+          (dragend)="endDrag()"
+          (dragover)="allowDrop($event, node.canonical_path)"
+          (dragleave)="clearDropTarget(node.canonical_path)"
+          (drop)="dropOnFolder($event, node)"
+          [attr.aria-expanded]="isExpanded(node.canonical_path)"
+          [attr.aria-label]="'Folder ' + node.name + ', drop target'"
+        >
+          <span class="disclosure">{{ isExpanded(node.canonical_path) ? '⌄' : '›' }}</span>
+          <span class="folder-glyph" aria-hidden="true">▰</span>
+          <span class="tree-name">{{ node.name }}</span>
+        </button>
+        @if (isExpanded(node.canonical_path)) {
+          <div class="tree-children">
+            <ng-container
+              *ngTemplateOutlet="nodeList; context: { $implicit: node.children }"
+            ></ng-container>
+          </div>
+        }
+      } @else {
+        <button
+          type="button"
+          class="tree-row file-row"
+          [class.selected]="selectedPath() === node.canonical_path"
+          [class.context-target]="contextMenu()?.node?.canonical_path === node.canonical_path"
+          [draggable]="true"
+          (click)="openFile(node)"
+          (contextmenu)="showNodeMenu($event, node)"
+          (dragstart)="startDrag($event, node)"
+          (dragend)="endDrag()"
+        >
+          <span class="disclosure spacer" aria-hidden="true"></span>
+          <span class="file-glyph" aria-hidden="true">{{
+            node.name.toLowerCase().endsWith('.md') ? 'M' : '·'
+          }}</span>
+          <span class="tree-name">{{ node.name }}</span>
+        </button>
+      }
+    } @empty {
+      <p class="empty-tree">No files yet. Create a Markdown file to get started.</p>
+    }
+  </ng-template>
+
+  <ng-container *ngTemplateOutlet="nodeList; context: { $implicit: nodes() }"></ng-container>
+
+  @if (contextMenu(); as menu) {
+    <div
+      class="context-menu"
+      role="menu"
+      aria-label="File and folder actions"
+      [style.left.px]="menu.x"
+      [style.top.px]="menu.y"
+      (click)="$event.stopPropagation()"
+      (contextmenu)="$event.preventDefault(); $event.stopPropagation()"
+    >
+      @if (!menu.node || menu.node.is_folder) {
+        <button type="button" role="menuitem" (click)="runContextAction('create-file')">
+          New Markdown File
+        </button>
+        <button type="button" role="menuitem" (click)="runContextAction('create-folder')">
+          New Folder
+        </button>
+        @if (menu.node) {
+          <span class="menu-divider" aria-hidden="true"></span>
+        }
+      }
+      @if (menu.node) {
+        <button type="button" role="menuitem" (click)="runContextAction('rename')">Rename</button>
+        <button
+          type="button"
+          role="menuitem"
+          class="delete-action"
+          (click)="runContextAction('delete')"
+        >
+          Delete
+        </button>
+      }
+    </div>
+  }
+</div>

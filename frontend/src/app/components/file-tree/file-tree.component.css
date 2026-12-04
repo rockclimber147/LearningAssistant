@@ -1,0 +1,126 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 100%;
+}
+
+.tree-surface {
+  position: relative;
+  min-height: 100%;
+}
+
+.tree-row {
+  display: flex;
+  width: 100%;
+  min-height: 26px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: #c5cad2;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+}
+
+.tree-row:hover,
+.tree-row.selected,
+.tree-row.active-folder,
+.tree-row.context-target {
+  background: #30343b;
+}
+
+.tree-row:focus-visible {
+  outline: 2px solid #76a7ef;
+  outline-offset: -2px;
+}
+
+.tree-row.drop-target {
+  outline: 1px solid #76a7ef;
+  outline-offset: -2px;
+  background: #29394f;
+}
+
+.disclosure {
+  width: 11px;
+  color: #949ba6;
+  font-size: 17px;
+  line-height: 1;
+  text-align: center;
+}
+
+.spacer {
+  visibility: hidden;
+}
+
+.folder-glyph {
+  color: #d8b15e;
+  font-size: 12px;
+}
+
+.file-glyph {
+  color: #7ec6a1;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tree-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-children {
+  padding-left: 15px;
+}
+
+.empty-tree {
+  padding: 8px 14px;
+  color: #8c939e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 20;
+  display: grid;
+  width: 188px;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid #424751;
+  border-radius: 5px;
+  background: #25282e;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.context-menu button {
+  width: 100%;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #d8dce3;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+}
+
+.context-menu button:hover,
+.context-menu button:focus-visible {
+  outline: none;
+  background: #3a404a;
+}
+
+.context-menu .delete-action {
+  color: #f08a8a;
+}
+
+.menu-divider {
+  height: 1px;
+  margin: 3px 4px;
+  background: #414650;
+}

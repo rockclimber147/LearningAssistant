@@ -1,0 +1,156 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.editor-panel {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  background: #1d1f24;
+}
+
+.editor-toolbar {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid #30343a;
+  background: #202329;
+}
+
+.format-tools,
+.save-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.format-tools button {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #c3c8d0;
+  font-size: 12px;
+}
+
+.format-tools button:hover {
+  background: #353a42;
+  color: #fff;
+}
+
+.tool-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: #3b4048;
+}
+
+.dirty-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5bd69;
+}
+
+.save-button {
+  padding: 6px 12px;
+  border: 1px solid #4d78bd;
+  border-radius: 4px;
+  background: #3569ad;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.save-button:disabled {
+  border-color: #3b4048;
+  background: #30343a;
+  color: #838b97;
+}
+
+.editor-scroll {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.editor-document {
+  width: min(100%, 900px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 28px clamp(22px, 5vw, 72px) 60px;
+}
+
+.file-breadcrumb {
+  margin-bottom: 24px;
+  color: #858d98;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 11px;
+}
+
+:host ::ng-deep .tiptap {
+  min-height: 360px;
+  color: #d9dce2;
+  font-size: 15px;
+  line-height: 1.75;
+  outline: none;
+}
+
+:host ::ng-deep .tiptap h1,
+:host ::ng-deep .tiptap h2,
+:host ::ng-deep .tiptap h3 {
+  margin: 1.4em 0 0.55em;
+  color: #f0f2f5;
+  line-height: 1.3;
+}
+
+:host ::ng-deep .tiptap h1 {
+  font-size: 2em;
+}
+
+:host ::ng-deep .tiptap h2 {
+  font-size: 1.5em;
+}
+
+:host ::ng-deep .tiptap p {
+  margin: 0.8em 0;
+}
+
+:host ::ng-deep .tiptap a {
+  color: #8ab4f8;
+}
+
+:host ::ng-deep .tiptap blockquote {
+  margin: 1em 0;
+  padding-left: 1em;
+  border-left: 3px solid #4d78bd;
+  color: #abb2bf;
+}
+
+:host ::ng-deep .tiptap pre {
+  overflow: auto;
+  padding: 14px;
+  border-radius: 5px;
+  background: #15171a;
+}
+
+:host ::ng-deep .tiptap code {
+  font-family: Consolas, 'Courier New', monospace;
+}
+
+:host ::ng-deep .tiptap ul,
+:host ::ng-deep .tiptap ol {
+  padding-left: 1.5em;
+}
+
+:host ::ng-deep .tiptap > *:first-child {
+  margin-top: 0;
+}

@@ -59,6 +59,7 @@
     * FastAPI backend crawls the `__files__/docs` directory and returns a nested `FileNode` DTO (containing `name`, `canonical_path`, `is_folder`, and a `children` array).
     * Angular uses a recursive standalone component to render the nested DTO.
     * Folders can be toggled open and closed in the UI, preserving their expanded state in a local Angular Signal.
+  * **Delivered:** Added the recursive workspace tree API and standalone Angular tree component. Expanded folders are tracked in a signal; filesystem rename, move, and trash actions remain future work in Stories 3.3–3.5.
 
 * **Story 3.2: Inline File and Folder Creation**
   * **As a** user, **I want** to create new Markdown files and subfolders directly within the UI, **so that** I do not have to leave the application to organize my notes.
@@ -67,6 +68,7 @@
     * Pressing Enter submits the relative path to a FastAPI POST endpoint.
     * The backend validates the path to prevent directory traversal attacks (`../`) and physically creates the item on the disk.
     * If a Markdown file is created, the backend injects a default YAML frontmatter template populating a `MarkdownMetaData` schema (e.g., empty `tags`, `prerequisites`, `related`).
+  * **Delivered:** The explorer provides inline name entry and Enter submission for new folders and Markdown files. The API validates workspace-relative paths and new Markdown files receive the default `tags`, `prerequisites`, and `related` frontmatter.
 
 * **Story 3.3: Inline Renaming**
   * **As a** user, **I want** to right-click and rename any file or folder, **so that** I can correct typos or reorganize my naming conventions.
@@ -75,6 +77,7 @@
     * FastAPI exposes a PUT/PATCH endpoint accepting the `old_path` and `new_path`.
     * The backend securely extracts the canonical path, stripping any redundant `docs/` prefixes from the incoming frontend payload before executing the OS-level rename operation.
     * If a folder is renamed, all nested files update their paths in the vector database metadata.
+  * **Delivered:** Added a file/folder context menu and backend rename endpoint; folder renames retain nested files. Updating Qdrant metadata remains pending until vector indexing is implemented.
 
 * **Story 3.4: Drag-and-Drop Reorganization**
   * **As a** user, **I want** to click and drag a file or folder into a different directory, **so that** I can quickly restructure my workspace.
@@ -82,6 +85,7 @@
     * Angular implements drag-and-drop capabilities on the tree components.
     * Dropping a node emits an event containing the `source_path` and `destination_folder_path`.
     * The backend moves the physical file and updates the associated metadata in Qdrant to reflect the new location.
+  * **Delivered:** Files and folders can be dragged onto destination folders, and the backend moves their nested contents. Qdrant metadata updates remain pending.
 
 * **Story 3.5: Soft Deletion (Trash System)**
   * **As a** user, **I want** to delete files and folders, **so that** I can remove outdated notes without losing them permanently by mistake.
@@ -89,6 +93,16 @@
     * Deleting a node in the UI sends a DELETE request to FastAPI.
     * Instead of permanently deleting the file, the backend moves the target node to the `__files__/trash` directory.
     * The backend immediately deletes the corresponding vector chunks from Qdrant so the LLM no longer queries deleted notes.
+  * **Delivered:** The context menu confirms deletion and moves files/folders (including nested contents) into `__files__/trash`. Qdrant chunk deletion remains pending until vector indexing is implemented.
+
+* **Story 3.6: Markdown Editing Workspace**
+  * **As a** user, **I want to** open and edit Markdown files in a VS Code-style workspace, **so that** I can manage and save my notes without leaving the application.
+  * **Acceptance Criteria:**
+    * The frontend has separate Markdown Workspace and Health Check tabs, with health status remaining its own component.
+    * The workspace has a recursive file explorer, a Tiptap Markdown editor, a resizable server-response console, and a resizable chat placeholder.
+    * Markdown files can be created, opened, edited, and explicitly saved through the backend; successful saves are shown in the console.
+    * Markdown frontmatter is preserved when a file is edited and saved.
+  * **Delivered:** Added the two-tab shell, Tiptap editor with Markdown support, `angular-split` workbench, context-menu file operations, drag-and-drop, server response console, and chat placeholder. Chat behavior and Qdrant metadata synchronization remain pending.
 
 ## Epic 4: AI Data Pipeline (Ingestion & Retrieval)
 
