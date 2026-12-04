@@ -1,6 +1,6 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.17.
+This project uses [Angular CLI](https://github.com/angular/angular-cli) version 22.
 
 ## Development server
 
@@ -53,6 +53,16 @@ ng e2e
 ```
 
 Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+
+## Docker Compose
+
+The frontend container uses its own `/app/node_modules` volume so Windows host dependencies are not mounted into Linux. If `package.json` or `package-lock.json` changes, renew that anonymous volume while rebuilding the frontend:
+
+```bash
+docker compose up --build --force-recreate --renew-anon-volumes frontend
+```
+
+This refreshes the frontend container's dependencies without removing the backend's volumes or the document files.
 
 ## Additional Resources
 
