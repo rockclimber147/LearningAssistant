@@ -11,6 +11,7 @@ services:
     environment:
       - PYTHONDONTWRITEBYTECODE=1
       - PYTHONUNBUFFERED=1
+      - LEARNING_ASSISTANT_DOCS_DIR=/app/__files__/docs
 
   frontend:
     build:
