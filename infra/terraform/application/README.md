@@ -55,3 +55,7 @@ The backend uses the existing private state storage account and a distinct state
 The Container Apps use the `learningassistant-frontend` and `learningassistant-backend` repositories in ACR. Ensure the image tag exists in both repositories and that both Key Vault secrets are present before applying. Review the plan before applying. Do not apply it until you are comfortable with the listed resources and estimated costs. The storage account, file shares, and Key Vault have `prevent_destroy` safeguards to reduce the risk of accidental data loss.
 
 After applying, Terraform outputs `frontend_url` for testing. The backend's ingress is internal-only; `backend_internal_fqdn` is available for diagnostics from within the Container Apps environment.
+
+## GitHub Actions validation
+
+`.github/workflows/ci.yml` runs the backend tests, frontend tests, and production Docker image builds for pull requests targeting `main`, pushes to `main`, and manual runs. This validation workflow does not authenticate to Azure, push images, or deploy; production deployment will be configured separately.
