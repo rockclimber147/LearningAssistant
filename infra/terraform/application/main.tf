@@ -86,7 +86,7 @@ resource "azurerm_federated_identity_credential" "github_production" {
   name                      = "github-production"
   user_assigned_identity_id = azurerm_user_assigned_identity.github_deployment.id
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:rockclimber147/LearningAssistant:environment:production"
+  subject                   = "repo:rockclimber147@98131303/LearningAssistant@1485161563:environment:production"
   audience                  = ["api://AzureADTokenExchange"]
 }
 

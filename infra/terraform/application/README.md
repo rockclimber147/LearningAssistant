@@ -65,7 +65,7 @@ After applying, Terraform outputs `frontend_url` for testing. The backend's ingr
 
 Hovering over the LearningAssistant brand in the frontend shows `v<semantic-version>+<short-commit-SHA>`. The semantic version comes from `frontend/package.json`; bump it with `npm version patch --no-git-tag-version` or `npm version minor --no-git-tag-version` from the `frontend` directory. The deployment workflow supplies the tested commit SHA automatically.
 
-The deployment uses GitHub OIDC through a dedicated user-assigned identity. It does not use a client secret, read Key Vault secrets, or access Terraform state. Deployments update Container App images only; the backend continues mounting the existing Azure Files shares, so deploying a new image does not replace the document or trash shares. Azure Files persistence is not a backup.
+The deployment uses GitHub OIDC through a dedicated user-assigned identity. Its federated credential uses this repository's immutable GitHub subject: `repo:rockclimber147@98131303/LearningAssistant@1485161563:environment:production`. It does not use a client secret, read Key Vault secrets, or access Terraform state. Deployments update Container App images only; the backend continues mounting the existing Azure Files shares, so deploying a new image does not replace the document or trash shares. Azure Files persistence is not a backup.
 
 ### Configure the first deployment
 
