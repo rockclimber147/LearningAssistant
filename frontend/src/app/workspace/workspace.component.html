@@ -42,22 +42,8 @@
         >
           LEARNINGASSISTANT
         </div>
-        @if (creationType(); as type) {
-          <form class="create-item-form" (submit)="createItem($event)">
-            <span aria-hidden="true">{{ type === 'file' ? 'M' : 'D' }}</span>
-            <span class="target-directory">{{ activeDirectory() || 'workspace root' }}</span>
-            <input
-              autofocus
-              [attr.aria-label]="type === 'file' ? 'New Markdown file name' : 'New folder name'"
-              [placeholder]="type === 'file' ? 'filename.md' : 'folder name'"
-              [value]="newItemName()"
-              (input)="updateNewItemName($event)"
-              (keydown.escape)="cancelCreation()"
-            />
-            <button type="submit" aria-label="Create">↵</button>
-          </form>
-        } @else if (renameTarget(); as target) {
-          <form class="create-item-form" (submit)="renameItem($event)">
+        @if (renameTarget(); as target) {
+          <form class="rename-item-form" (submit)="renameItem($event)">
             <span aria-hidden="true">R</span>
             <span class="target-directory">{{ target.name }}</span>
             <input
@@ -76,9 +62,15 @@
             [selectedPath]="selectedPath()"
             [activeDirectory]="activeDirectory()"
             [expandedFolders]="expandedFolders()"
+            [creationType]="creationType()"
+            [creationDirectory]="creationDirectory()"
+            [newItemName]="newItemName()"
             (folderSelected)="toggleFolder($event)"
             (fileSelected)="openFile($event)"
             (actionRequested)="handleTreeAction($event)"
+            (newItemNameChange)="newItemName.set($event)"
+            (createRequested)="createItem()"
+            (creationCancelled)="cancelCreation()"
             (moveRequested)="moveItem($event)"
           ></app-file-tree>
         </nav>

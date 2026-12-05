@@ -90,6 +90,60 @@
   padding-left: 15px;
 }
 
+.create-item-form {
+  display: flex;
+  min-height: 31px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  color: #7ec6a1;
+}
+
+.create-item-form > span {
+  flex: 0 0 10px;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.create-item-form input {
+  width: 100%;
+  min-width: 0;
+  height: 25px;
+  flex: 1;
+  padding: 0 6px;
+  border: 1px solid #5484c5;
+  border-radius: 2px;
+  outline: none;
+  background: #17191d;
+  color: #e3e6eb;
+  font: inherit;
+  font-size: 12px;
+}
+
+.create-item-form input:focus-visible {
+  outline: 2px solid #76a7ef;
+  outline-offset: 1px;
+}
+
+.create-item-form button {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #aeb4be;
+  font-size: 16px;
+}
+
+.create-item-form button:hover,
+.create-item-form button:focus-visible {
+  outline: none;
+  background: #373c45;
+  color: #fff;
+}
+
 .root-drop-target {
   display: flex;
   min-height: 30px;
