@@ -1,0 +1,55 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.production
+    expose:
+      - "8000"
+    restart: unless-stopped
+    volumes:
+      - production-docs:/app/data/docs
+      - production-trash:/app/data/trash
+    environment:
+      LEARNING_ASSISTANT_DOCS_DIR: /app/data/docs
+      LEARNING_ASSISTANT_TRASH_DIR: /app/data/trash
+      LEARNING_ASSISTANT_CORS_ORIGINS: "${LEARNING_ASSISTANT_PRODUCTION_CORS_ORIGINS:-http://localhost:8080}"
+      LEARNING_ASSISTANT_PASSWORD_HASH: "${LEARNING_ASSISTANT_PASSWORD_HASH:?Set LEARNING_ASSISTANT_PASSWORD_HASH in the environment}"
+      LEARNING_ASSISTANT_SESSION_SECRET: "${LEARNING_ASSISTANT_SESSION_SECRET:?Set LEARNING_ASSISTANT_SESSION_SECRET in the environment}"
+      LEARNING_ASSISTANT_COOKIE_SECURE: "${LEARNING_ASSISTANT_COOKIE_SECURE:-true}"
+      LEARNING_ASSISTANT_COOKIE_SAMESITE: "${LEARNING_ASSISTANT_COOKIE_SAMESITE:-lax}"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.production
+      args:
+        LEARNING_ASSISTANT_API_BASE_URL: /api
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
+    environment:
+      LEARNING_ASSISTANT_BACKEND_URL: "${LEARNING_ASSISTANT_BACKEND_URL:-http://backend:8000}"
+      NGINX_ENVSUBST_FILTER: "^LEARNING_ASSISTANT_BACKEND_URL$"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "--quiet", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  production-docs:
+  production-trash:

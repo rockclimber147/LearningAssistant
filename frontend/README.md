@@ -96,6 +96,24 @@ docker compose up --build --force-recreate --renew-anon-volumes frontend
 
 This refreshes the frontend container's dependencies without removing the backend's volumes or the document files.
 
+## Production-style container smoke test
+
+The root `docker-compose.production.yml` builds the optimized Angular bundle and runs it with Nginx. Nginx serves the frontend and reverse-proxies `/api` to the backend; the backend port is not published to the host. This keeps browser requests same-origin for the session cookie.
+
+For local HTTP testing, make sure the root `.env` has `LEARNING_ASSISTANT_COOKIE_SECURE=false`, then run this from the repository root:
+
+```powershell
+docker compose -p learningassistant-prodtest -f docker-compose.production.yml up --build
+```
+
+Open `http://localhost:8080`. Use the separate project name so its two named document volumes stay separate from the development `__files__` directory. Stop the containers with:
+
+```powershell
+docker compose -p learningassistant-prodtest -f docker-compose.production.yml down
+```
+
+The named volumes are retained by `down`; do not add `-v` unless you intend to delete this local smoke-test data. These volumes are not yet the Azure persistent-disk setup. A real deployment must mount and verify its dedicated data disk before starting the backend. In production, serve the frontend over HTTPS and keep `LEARNING_ASSISTANT_COOKIE_SECURE=true`.
+
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

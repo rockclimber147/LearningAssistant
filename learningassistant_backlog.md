@@ -29,6 +29,15 @@
     * The selected application tab and open Markdown file are restored after refresh.
   * **Delivered:** Added a password login page, Argon2id password verification, a signed 12-hour HttpOnly session cookie, logout, and authentication checks for all application `/api` routes except the auth endpoints. The frontend restores authentication from the cookie and persists the selected tab and Markdown path in local storage. Login secrets are configured through the backend environment; local setup is documented in the frontend README. A minimal `/health` liveness endpoint remains public.
 
+* **Story 1.4: Production Container Packaging**
+  * **As a** developer, **I want** separate production containers for the frontend and backend, **so that** deployment images do not run development servers or reload watchers.
+  * **Acceptance Criteria:**
+    * The frontend is built as optimized static assets and served by Nginx.
+    * Nginx proxies `/api` to the backend without exposing the backend port on the host.
+    * The backend container runs without Uvicorn reload mode.
+    * Local production-style document volumes are isolated from development files.
+  * **Delivered:** Added production Dockerfiles and a separate `docker-compose.production.yml` smoke-test stack. Nginx serves the Angular build and proxies `/api`; the backend runs without reload, and local smoke-test documents use project-specific named volumes. Azure disk mounting and startup verification remain for the infrastructure phase.
+
 ## Epic 2: Document Management (UI & Storage)
 
 *Goal: Allow the user to upload, manage, and manually sync documents with the AI via the Angular frontend.*
