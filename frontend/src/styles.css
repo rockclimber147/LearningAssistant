@@ -2,6 +2,35 @@
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: dark;
+  scrollbar-color: #454b55 #202329;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #202329;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid #202329;
+  border-radius: 5px;
+  background: #454b55;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #626b78;
+}
+
+::-webkit-scrollbar-corner {
+  background: #202329;
+}
+
 html,
 body {
   width: 100%;
