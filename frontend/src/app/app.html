@@ -10,7 +10,12 @@
 } @else {
   <div class="application-shell">
     <header class="application-header">
-      <a class="brand" href="/" aria-label="LearningAssistant home">
+      <a
+        class="brand"
+        href="/"
+        aria-label="LearningAssistant home"
+        title="LearningAssistant v{{ runtimeConfig.appVersion }}+{{ runtimeConfig.buildCommit }}"
+      >
         <span class="brand-mark" aria-hidden="true">L</span>
         <span>LearningAssistant</span>
       </a>

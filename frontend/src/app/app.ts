@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { HealthCheckComponent } from './components/health-check/health-check.component';
 import { LoginComponent } from './components/login/login.component';
 import { AuthService } from './services/auth.service';
+import { RuntimeConfigService } from './services/runtime-config.service';
 import { WorkspaceComponent } from './workspace/workspace.component';
 
 type ApplicationTab = 'workspace' | 'health';
@@ -15,6 +16,7 @@ type ApplicationTab = 'workspace' | 'health';
 })
 export class App implements OnInit {
   protected readonly auth = inject(AuthService);
+  protected readonly runtimeConfig = inject(RuntimeConfigService);
   protected readonly activeTab = signal<ApplicationTab>(this.readActiveTab());
   protected readonly logoutError = signal<string | null>(null);
 

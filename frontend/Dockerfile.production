@@ -8,6 +8,7 @@ RUN npm ci
 COPY . .
 
 ARG LEARNING_ASSISTANT_API_BASE_URL=/api
+ARG LEARNING_ASSISTANT_COMMIT=local
 RUN npm run build:deployment
 
 FROM nginx:alpine

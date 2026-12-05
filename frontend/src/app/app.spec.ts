@@ -33,7 +33,11 @@ describe('App', () => {
         { provide: AuthService, useValue: authStub },
         {
           provide: RuntimeConfigService,
-          useValue: { apiBaseUrl: 'http://localhost:8000/api' },
+          useValue: {
+            apiBaseUrl: 'http://localhost:8000/api',
+            appVersion: '0.1.0',
+            buildCommit: 'a1b2c3d',
+          },
         },
       ],
     }).compileComponents();
@@ -49,6 +53,8 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const workspace = compiled.querySelector('app-workspace');
     const healthCheck = compiled.querySelector('app-health-check');
+    const brand = compiled.querySelector('.brand');
+    expect(brand?.getAttribute('title')).toBe('LearningAssistant v0.1.0+a1b2c3d');
     expect(workspace?.classList.contains('inactive')).toBe(false);
     expect(healthCheck?.classList.contains('inactive')).toBe(true);
 

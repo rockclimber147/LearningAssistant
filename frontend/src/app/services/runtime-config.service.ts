@@ -6,6 +6,8 @@ import { Observable, map } from 'rxjs';
 export class RuntimeConfigService {
   private readonly http = inject(HttpClient);
   private configuredApiBaseUrl: string | null = null;
+  private configuredAppVersion: string | null = null;
+  private configuredBuildCommit: string | null = null;
 
   load(): Observable<void> {
     return this.http.get<unknown>('/runtime-config.json').pipe(
@@ -19,7 +21,20 @@ export class RuntimeConfigService {
           throw new Error('runtime-config.json must contain a string apiBaseUrl.');
         }
 
+        if (
+          !('version' in config) ||
+          typeof config.version !== 'string' ||
+          !config.version.trim() ||
+          !('commit' in config) ||
+          typeof config.commit !== 'string' ||
+          !config.commit.trim()
+        ) {
+          throw new Error('runtime-config.json must contain non-empty version and commit strings.');
+        }
+
         this.configuredApiBaseUrl = this.validateApiBaseUrl(config.apiBaseUrl);
+        this.configuredAppVersion = config.version.trim();
+        this.configuredBuildCommit = config.commit.trim();
       }),
     );
   }
@@ -30,6 +45,22 @@ export class RuntimeConfigService {
     }
 
     return this.configuredApiBaseUrl;
+  }
+
+  get appVersion(): string {
+    if (this.configuredAppVersion === null) {
+      throw new Error('The frontend runtime configuration has not been loaded.');
+    }
+
+    return this.configuredAppVersion;
+  }
+
+  get buildCommit(): string {
+    if (this.configuredBuildCommit === null) {
+      throw new Error('The frontend runtime configuration has not been loaded.');
+    }
+
+    return this.configuredBuildCommit;
   }
 
   private validateApiBaseUrl(value: string): string {
