@@ -1,0 +1,32 @@
+# Application infrastructure foundation
+
+This Terraform root is separate from `bootstrap` and stores its state at the `application.terraform.tfstate` key in the private Azure Blob container. It prepares the shared foundation for the Learning Assistant's Container Apps deployment:
+
+- A production application resource group in Canada Central.
+- A Consumption Container Apps environment.
+- A Log Analytics workspace with 30-day retention and a 0.1 GB/day ingestion quota.
+- A dedicated Standard LRS storage account with separate 5 GB Azure Files shares for Markdown documents and trash.
+- Read-write storage definitions attached to the Container Apps environment.
+
+The Azure Files mount uses a storage account key because this is the currently supported AzureRM Terraform configuration. This is a separate account from the Terraform state account. The storage account has a public network endpoint so the default Container Apps environment can reach its SMB file shares; access still requires the account key, and anonymous blob access is disabled. Restricting the endpoint to a private network would require additional VNet and private-endpoint configuration.
+
+The key is not written to Git, but Terraform state contains sensitive values and must stay in the private remote backend. Do not grant broad access to the state container.
+
+The Log Analytics daily quota limits ingestion into this workspace, not all Azure charges. Container Apps consumption, Azure Files storage and transactions, registry, and network egress can still incur charges. Check the Azure pricing calculator and Cost Management before applying.
+
+## Initialize and review
+
+Run from the repository root in PowerShell after signing in to Azure CLI and selecting the intended subscription:
+
+```powershell
+az account show --output table
+$env:ARM_SUBSCRIPTION_ID = (az account show --query id --output tsv)
+terraform -chdir="infra\terraform\application" init
+terraform -chdir="infra\terraform\application" fmt -check
+terraform -chdir="infra\terraform\application" validate
+terraform -chdir="infra\terraform\application" plan
+```
+
+The backend uses the existing private state storage account and a distinct state key. The first `init` creates this stack's remote state; it does not migrate or overwrite the bootstrap state.
+
+This foundation does not deploy container images or create public ingress yet. Review the plan before applying. Do not apply it until you are comfortable with the listed resources and estimated costs. The storage account and file shares have `prevent_destroy` safeguards to reduce the risk of accidental data loss.
