@@ -14,3 +14,11 @@ frontend/.angular/
 
 # user Data
 __files__
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.auto.tfvars
