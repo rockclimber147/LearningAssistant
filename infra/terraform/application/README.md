@@ -21,6 +21,19 @@ Run from the repository root in PowerShell after signing in to Azure CLI and sel
 ```powershell
 az account show --output table
 $env:ARM_SUBSCRIPTION_ID = (az account show --query id --output tsv)
+az provider register --namespace Microsoft.App
+az provider register --namespace Microsoft.OperationalInsights
+```
+
+Provider registration is a subscription-level prerequisite, not an application resource. Check that the Container Apps provider registration has completed before applying:
+
+```powershell
+az provider show --namespace Microsoft.App --query registrationState --output tsv
+```
+
+Wait until it prints `Registered`, then continue:
+
+```powershell
 terraform -chdir="infra\terraform\application" init
 terraform -chdir="infra\terraform\application" fmt -check
 terraform -chdir="infra\terraform\application" validate
