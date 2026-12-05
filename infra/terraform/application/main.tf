@@ -203,6 +203,7 @@ resource "azurerm_container_app" "frontend" {
   name                         = local.frontend_app_name
   container_app_environment_id = azurerm_container_app_environment.application.id
   resource_group_name          = azurerm_resource_group.application.name
+  workload_profile_name        = "Consumption"
   revision_mode                = "Single"
 
   identity {
@@ -277,6 +278,7 @@ resource "azurerm_container_app" "backend" {
   name                         = local.backend_app_name
   container_app_environment_id = azurerm_container_app_environment.application.id
   resource_group_name          = azurerm_resource_group.application.name
+  workload_profile_name        = "Consumption"
   revision_mode                = "Single"
 
   identity {
@@ -347,7 +349,7 @@ resource "azurerm_container_app" "backend" {
 
       env {
         name  = "LEARNING_ASSISTANT_CORS_ORIGINS"
-        value = "https://${azurerm_container_app.frontend.latest_revision_fqdn}"
+        value = "https://${azurerm_container_app.frontend.ingress[0].fqdn}"
       }
 
       env {

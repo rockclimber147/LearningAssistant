@@ -20,6 +20,8 @@ The backend reads `learning-assistant-password-hash` and `learning-assistant-ses
 
 The frontend and backend image tags are controlled separately by `frontend_image_tag` and `backend_image_tag`. The frontend routes `/api` requests to the backend by its internal Container Apps name. The backend has no public ingress and only accepts traffic from within the Container Apps environment. Both apps scale to zero when idle and are capped at one replica; the first request after scaling to zero may take longer while a replica starts.
 
+The current frontend routing fix uses the `proxy-host-fix` frontend tag; the backend remains on `bootstrap`.
+
 The Log Analytics daily quota limits ingestion into this workspace, not all Azure charges. Container Apps consumption, Azure Files storage and transactions, the ACR Basic SKU, and network egress can still incur charges. ACR has a recurring cost even when no images are being pulled. Check the Azure pricing calculator and Cost Management before applying.
 
 ## Initialize and review

@@ -10,12 +10,12 @@ output "container_app_environment_name" {
 
 output "frontend_url" {
   description = "Public HTTPS URL for the frontend."
-  value       = "https://${azurerm_container_app.frontend.latest_revision_fqdn}"
+  value       = "https://${azurerm_container_app.frontend.ingress[0].fqdn}"
 }
 
 output "backend_internal_fqdn" {
   description = "Internal-only FQDN for the backend Container App."
-  value       = azurerm_container_app.backend.latest_revision_fqdn
+  value       = azurerm_container_app.backend.ingress[0].fqdn
 }
 
 output "container_registry_name" {
