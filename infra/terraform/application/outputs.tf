@@ -18,6 +18,21 @@ output "container_registry_login_server" {
   value       = azurerm_container_registry.application.login_server
 }
 
+output "key_vault_name" {
+  description = "Key Vault for runtime authentication secrets."
+  value       = azurerm_key_vault.application.name
+}
+
+output "runtime_identity_name" {
+  description = "User-assigned identity for pulling images and reading Key Vault secrets."
+  value       = azurerm_user_assigned_identity.application_runtime.name
+}
+
+output "runtime_identity_client_id" {
+  description = "Client ID of the Container Apps runtime identity."
+  value       = azurerm_user_assigned_identity.application_runtime.client_id
+}
+
 output "storage_account_name" {
   description = "Azure Storage account holding the application's persistent files."
   value       = azurerm_storage_account.application_data.name

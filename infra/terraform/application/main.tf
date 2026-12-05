@@ -26,6 +26,8 @@ provider "azurerm" {
   features {}
 }
 
+data "azurerm_client_config" "current" {}
+
 resource "azurerm_resource_group" "application" {
   name     = var.resource_group_name
   location = var.location
@@ -57,6 +59,52 @@ resource "azurerm_container_registry" "application" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+resource "azurerm_user_assigned_identity" "application_runtime" {
+  name                = "id-learningassistant-runtime-${random_string.storage_suffix.result}"
+  location            = azurerm_resource_group.application.location
+  resource_group_name = azurerm_resource_group.application.name
+
+  tags = azurerm_resource_group.application.tags
+}
+
+resource "azurerm_key_vault" "application" {
+  name                       = "kvla${random_string.storage_suffix.result}"
+  location                   = azurerm_resource_group.application.location
+  resource_group_name        = azurerm_resource_group.application.name
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+  rbac_authorization_enabled = true
+  soft_delete_retention_days = 7
+  purge_protection_enabled   = true
+
+  tags = azurerm_resource_group.application.tags
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "azurerm_role_assignment" "runtime_acr_pull" {
+  scope                = azurerm_container_registry.application.id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_user_assigned_identity.application_runtime.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "runtime_key_vault_secrets" {
+  scope                = azurerm_key_vault.application.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.application_runtime.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "operator_key_vault_secrets" {
+  scope                = azurerm_key_vault.application.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = data.azurerm_client_config.current.object_id
+  principal_type       = "User"
 }
 
 resource "azurerm_log_analytics_workspace" "application" {
