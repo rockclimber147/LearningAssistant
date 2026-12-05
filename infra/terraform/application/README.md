@@ -7,6 +7,7 @@ This Terraform root is separate from `bootstrap` and stores its state at the `ap
 - A private Basic Azure Container Registry (ACR) for frontend and backend images, with registry admin credentials disabled.
 - An externally reachable frontend Container App and an internal-only backend Container App.
 - A user-assigned runtime identity with permission to pull from ACR and read secrets from Key Vault.
+- A separate GitHub Actions deployment identity federated to this repository's `production` Environment, with image-push and Container Apps update permissions only.
 - A Key Vault using Azure RBAC, soft delete, and purge protection. The signed-in operator can set secrets; Terraform does not manage secret values.
 - A Log Analytics workspace with 30-day retention and a 0.1 GB/day ingestion quota.
 - A dedicated Standard LRS storage account with separate 5 GB Azure Files shares for Markdown documents and trash.
@@ -21,6 +22,8 @@ The backend reads `learning-assistant-password-hash` and `learning-assistant-ses
 The frontend and backend image tags are controlled separately by `frontend_image_tag` and `backend_image_tag`. The frontend routes `/api` requests to the backend by its internal Container Apps name. The backend has no public ingress and only accepts traffic from within the Container Apps environment. Both apps scale to zero when idle and are capped at one replica; the first request after scaling to zero may take longer while a replica starts.
 
 The current frontend routing fix uses the `proxy-host-fix` frontend tag; the backend remains on `bootstrap`.
+
+Terraform ignores only each Container App's image field. GitHub Actions can therefore deploy commit-SHA-tagged images without a later Terraform apply reverting those image updates; Terraform continues to manage the rest of each app's configuration.
 
 The Log Analytics daily quota limits ingestion into this workspace, not all Azure charges. Container Apps consumption, Azure Files storage and transactions, the ACR Basic SKU, and network egress can still incur charges. ACR has a recurring cost even when no images are being pulled. Check the Azure pricing calculator and Cost Management before applying.
 
@@ -56,6 +59,32 @@ The Container Apps use the `learningassistant-frontend` and `learningassistant-b
 
 After applying, Terraform outputs `frontend_url` for testing. The backend's ingress is internal-only; `backend_internal_fqdn` is available for diagnostics from within the Container Apps environment.
 
-## GitHub Actions validation
+## GitHub Actions deployment
 
-`.github/workflows/ci.yml` runs the backend tests, frontend tests, and production Docker image builds for pull requests targeting `main`, pushes to `main`, and manual runs. This validation workflow does not authenticate to Azure, push images, or deploy; production deployment will be configured separately.
+`.github/workflows/ci.yml` validates pull requests and pushes to `main`. `.github/workflows/deploy-production.yml` runs only after a successful CI workflow for a push to `main`; it builds and pushes both images tagged with the tested commit SHA, then updates the backend followed by the frontend. Pull request and manual CI runs do not deploy.
+
+The deployment uses GitHub OIDC through a dedicated user-assigned identity. It does not use a client secret, read Key Vault secrets, or access Terraform state. Deployments update Container App images only; the backend continues mounting the existing Azure Files shares, so deploying a new image does not replace the document or trash shares. Azure Files persistence is not a backup.
+
+### Configure the first deployment
+
+1. Review the Terraform changes with `terraform -chdir="infra\terraform\application" plan`. After reviewing the plan, apply them before merging the workflow so the identity, federated credential, and Azure role assignments exist.
+2. In GitHub, create an Environment named `production` under **Settings > Environments**. Optionally require reviewer approval there before production deployments.
+3. Add these Environment secrets using the Terraform outputs:
+
+   | Secret | Terraform output |
+   | --- | --- |
+   | `AZURE_CLIENT_ID` | `github_deployment_identity_client_id` |
+   | `AZURE_TENANT_ID` | `azure_tenant_id` |
+   | `AZURE_SUBSCRIPTION_ID` | `azure_subscription_id` |
+
+   Get each value from the repository root with `terraform -chdir="infra\terraform\application" output -raw <output_name>`.
+4. Add these Environment variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `AZURE_RESOURCE_GROUP` | `rg-learningassistant-app` |
+   | `AZURE_CONTAINER_REGISTRY` | The `container_registry_name` Terraform output |
+   | `AZURE_BACKEND_CONTAINER_APP` | `learningassistant-backend` |
+   | `AZURE_FRONTEND_CONTAINER_APP` | `learningassistant-frontend` |
+
+Once these prerequisites are configured, merging a commit to `main` starts CI; the deployment workflow runs only if CI succeeds. Allow a few minutes for Azure role assignments to propagate after Terraform applies.

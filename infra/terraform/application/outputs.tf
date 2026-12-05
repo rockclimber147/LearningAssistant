@@ -43,6 +43,21 @@ output "runtime_identity_client_id" {
   value       = azurerm_user_assigned_identity.application_runtime.client_id
 }
 
+output "github_deployment_identity_client_id" {
+  description = "Client ID for GitHub Actions OIDC authentication."
+  value       = azurerm_user_assigned_identity.github_deployment.client_id
+}
+
+output "azure_tenant_id" {
+  description = "Tenant ID for GitHub Actions Azure OIDC authentication."
+  value       = data.azurerm_client_config.current.tenant_id
+}
+
+output "azure_subscription_id" {
+  description = "Subscription ID for GitHub Actions Azure OIDC authentication."
+  value       = data.azurerm_client_config.current.subscription_id
+}
+
 output "storage_account_name" {
   description = "Azure Storage account holding the application's persistent files."
   value       = azurerm_storage_account.application_data.name
