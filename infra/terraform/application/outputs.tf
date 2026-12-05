@@ -8,6 +8,16 @@ output "container_app_environment_name" {
   value       = azurerm_container_app_environment.application.name
 }
 
+output "frontend_url" {
+  description = "Public HTTPS URL for the frontend."
+  value       = "https://${azurerm_container_app.frontend.latest_revision_fqdn}"
+}
+
+output "backend_internal_fqdn" {
+  description = "Internal-only FQDN for the backend Container App."
+  value       = azurerm_container_app.backend.latest_revision_fqdn
+}
+
 output "container_registry_name" {
   description = "Private Azure Container Registry for application images."
   value       = azurerm_container_registry.application.name

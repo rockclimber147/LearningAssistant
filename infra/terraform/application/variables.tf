@@ -20,3 +20,15 @@ variable "storage_account_name_prefix" {
     error_message = "The prefix must contain 3 to 16 lowercase letters or numbers."
   }
 }
+
+variable "frontend_image_tag" {
+  description = "Tag used for the frontend image in Azure Container Registry."
+  type        = string
+  default     = "proxy-host-fix"
+}
+
+variable "backend_image_tag" {
+  description = "Tag used for the backend image in Azure Container Registry."
+  type        = string
+  default     = "bootstrap"
+}
