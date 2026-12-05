@@ -102,7 +102,7 @@
     * The workspace has a recursive file explorer, a Tiptap Markdown editor, a resizable server-response console, and a resizable chat placeholder.
     * Markdown files can be created, opened, edited, and explicitly saved through the backend; successful saves are shown in the console.
     * Markdown frontmatter is preserved when a file is edited and saved.
-  * **Delivered:** Added the two-tab shell, Tiptap editor with Markdown support, `angular-split` workbench, context-menu file operations, drag-and-drop, server response console, and chat placeholder. Chat behavior and Qdrant metadata synchronization remain pending.
+  * **Delivered:** Added the two-tab shell, lazily loaded Tiptap Markdown editor using the official ESM Markdown extension, `angular-split` workbench, context-menu file operations, drag-and-drop, server response console, and chat placeholder. Chat behavior and Qdrant metadata synchronization remain pending.
 
 ## Epic 4: AI Data Pipeline (Ingestion & Retrieval)
 

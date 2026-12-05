@@ -102,15 +102,19 @@
             @if (isLoading()) {
               <div class="empty-editor">Loading Markdown file...</div>
             } @else if (selectedPath()) {
-              <app-markdown-editor
-                [filePath]="selectedPath()!"
-                [content]="loadedMarkdown()"
-                [documentVersion]="documentVersion()"
-                [dirty]="isDirty()"
-                [saving]="isSaving()"
-                (markdownChange)="markdown.set($event)"
-                (saveRequested)="saveMarkdown()"
-              ></app-markdown-editor>
+              @defer (when selectedPath() !== null) {
+                <app-markdown-editor
+                  [filePath]="selectedPath()!"
+                  [content]="loadedMarkdown()"
+                  [documentVersion]="documentVersion()"
+                  [dirty]="isDirty()"
+                  [saving]="isSaving()"
+                  (markdownChange)="markdown.set($event)"
+                  (saveRequested)="saveMarkdown()"
+                ></app-markdown-editor>
+              } @placeholder {
+                <div class="empty-editor">Loading Markdown editor...</div>
+              }
             } @else {
               <div class="empty-editor">
                 <span class="empty-editor-mark">M</span>

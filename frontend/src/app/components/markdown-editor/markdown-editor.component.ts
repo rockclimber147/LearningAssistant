@@ -7,15 +7,11 @@ import {
   output,
 } from '@angular/core';
 import { Editor } from '@tiptap/core';
+import { TaskItem } from '@tiptap/extension-task-item';
+import { TaskList } from '@tiptap/extension-task-list';
 import StarterKit from '@tiptap/starter-kit';
+import { Markdown } from '@tiptap/markdown';
 import { TiptapEditorDirective } from 'ngx-tiptap';
-import { Markdown, MarkdownStorage } from 'tiptap-markdown';
-
-declare module '@tiptap/core' {
-  interface Storage {
-    markdown: MarkdownStorage;
-  }
-}
 
 @Component({
   selector: 'app-markdown-editor',
@@ -37,7 +33,12 @@ export class MarkdownEditorComponent implements OnDestroy {
   private frontmatter = '';
   private isSettingContent = false;
   readonly editor = new Editor({
-    extensions: [StarterKit, Markdown],
+    extensions: [
+      StarterKit,
+      TaskList,
+      TaskItem,
+      Markdown.configure({ markedOptions: { gfm: true } }),
+    ],
     content: '',
     onUpdate: ({ editor }) => {
       if (!this.isSettingContent) {
@@ -60,7 +61,7 @@ export class MarkdownEditorComponent implements OnDestroy {
       const body = this.frontmatter ? content.slice(this.frontmatter.length) : content;
       this.isSettingContent = true;
       try {
-        this.editor.commands.setContent(body);
+        this.editor.commands.setContent(body, { contentType: 'markdown' });
       } finally {
         this.isSettingContent = false;
       }
@@ -96,7 +97,7 @@ export class MarkdownEditorComponent implements OnDestroy {
   }
 
   private fullMarkdown(editor: Editor): string {
-    const markdown = editor.storage.markdown.getMarkdown();
+    const markdown = editor.getMarkdown();
     return this.frontmatter ? `${this.frontmatter}${markdown}` : markdown;
   }
 }
