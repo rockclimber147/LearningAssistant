@@ -8,6 +8,16 @@ output "container_app_environment_name" {
   value       = azurerm_container_app_environment.application.name
 }
 
+output "container_registry_name" {
+  description = "Private Azure Container Registry for application images."
+  value       = azurerm_container_registry.application.name
+}
+
+output "container_registry_login_server" {
+  description = "Login server hostname for publishing application images."
+  value       = azurerm_container_registry.application.login_server
+}
+
 output "storage_account_name" {
   description = "Azure Storage account holding the application's persistent files."
   value       = azurerm_storage_account.application_data.name

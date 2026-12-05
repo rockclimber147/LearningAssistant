@@ -4,6 +4,7 @@ This Terraform root is separate from `bootstrap` and stores its state at the `ap
 
 - A production application resource group in Canada Central.
 - A Consumption Container Apps environment.
+- A private Basic Azure Container Registry (ACR) for frontend and backend images, with registry admin credentials disabled.
 - A Log Analytics workspace with 30-day retention and a 0.1 GB/day ingestion quota.
 - A dedicated Standard LRS storage account with separate 5 GB Azure Files shares for Markdown documents and trash.
 - Read-write storage definitions attached to the Container Apps environment.
@@ -12,7 +13,7 @@ The Azure Files mount uses a storage account key because this is the currently s
 
 The key is not written to Git, but Terraform state contains sensitive values and must stay in the private remote backend. Do not grant broad access to the state container.
 
-The Log Analytics daily quota limits ingestion into this workspace, not all Azure charges. Container Apps consumption, Azure Files storage and transactions, registry, and network egress can still incur charges. Check the Azure pricing calculator and Cost Management before applying.
+The Log Analytics daily quota limits ingestion into this workspace, not all Azure charges. Container Apps consumption, Azure Files storage and transactions, the ACR Basic SKU, and network egress can still incur charges. ACR has a recurring cost even when no images are being pulled. Check the Azure pricing calculator and Cost Management before applying.
 
 ## Initialize and review
 
