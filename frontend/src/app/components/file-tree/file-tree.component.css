@@ -43,11 +43,25 @@
 }
 
 .disclosure {
+  display: grid;
   width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  place-items: center;
   color: #949ba6;
-  font-size: 17px;
-  line-height: 1;
-  text-align: center;
+}
+
+.disclosure::before {
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: '';
+  transform: translateX(-1px) rotate(-45deg);
+}
+
+.disclosure.expanded::before {
+  transform: translateY(-2px) rotate(45deg);
 }
 
 .spacer {
@@ -74,6 +88,25 @@
 
 .tree-children {
   padding-left: 15px;
+}
+
+.root-drop-target {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 10px;
+  padding: 0 9px;
+  border: 1px dashed #454b55;
+  border-radius: 3px;
+  color: #9299a5;
+  font-size: 11px;
+}
+
+.root-drop-target.active {
+  border-color: #76a7ef;
+  background: #29394f;
+  color: #d8e6fa;
 }
 
 .empty-tree {

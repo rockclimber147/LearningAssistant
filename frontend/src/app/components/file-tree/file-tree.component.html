@@ -19,7 +19,11 @@
           [attr.aria-expanded]="isExpanded(node.canonical_path)"
           [attr.aria-label]="'Folder ' + node.name + ', drop target'"
         >
-          <span class="disclosure">{{ isExpanded(node.canonical_path) ? '⌄' : '›' }}</span>
+          <span
+            class="disclosure"
+            [class.expanded]="isExpanded(node.canonical_path)"
+            aria-hidden="true"
+          ></span>
           <span class="folder-glyph" aria-hidden="true">▰</span>
           <span class="tree-name">{{ node.name }}</span>
         </button>
@@ -55,6 +59,19 @@
   </ng-template>
 
   <ng-container *ngTemplateOutlet="nodeList; context: { $implicit: nodes() }"></ng-container>
+
+  <div
+    class="root-drop-target"
+    [class.active]="draggedOverPath() === ''"
+    role="region"
+    aria-label="Move item to workspace root"
+    (dragover)="allowRootDrop($event)"
+    (dragleave)="clearRootDropTarget($event)"
+    (drop)="dropOnRoot($event)"
+  >
+    <span aria-hidden="true">↥</span>
+    <span>Move to workspace root</span>
+  </div>
 
   @if (contextMenu(); as menu) {
     <div

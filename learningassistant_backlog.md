@@ -85,7 +85,7 @@
     * Angular implements drag-and-drop capabilities on the tree components.
     * Dropping a node emits an event containing the `source_path` and `destination_folder_path`.
     * The backend moves the physical file and updates the associated metadata in Qdrant to reflect the new location.
-  * **Delivered:** Files and folders can be dragged onto destination folders, and the backend moves their nested contents. Qdrant metadata updates remain pending.
+  * **Delivered:** Files and folders can be dragged onto destination folders or the explicit drop target below the tree to move them to the `__files__/docs` root. The backend moves nested contents; Qdrant metadata updates remain pending.
 
 * **Story 3.5: Soft Deletion (Trash System)**
   * **As a** user, **I want** to delete files and folders, **so that** I can remove outdated notes without losing them permanently by mistake.

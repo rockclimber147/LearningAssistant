@@ -124,9 +124,40 @@ export class FileTreeComponent {
     this.draggedOverPath.set(path);
   }
 
+  protected allowRootDrop(event: DragEvent): void {
+    event.preventDefault();
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
+    this.draggedOverPath.set('');
+  }
+
   protected clearDropTarget(path: string): void {
     if (this.draggedOverPath() === path) {
       this.draggedOverPath.set(null);
+    }
+  }
+
+  protected clearRootDropTarget(event: DragEvent): void {
+    const target = event.currentTarget;
+    if (
+      target instanceof Node &&
+      event.relatedTarget instanceof Node &&
+      target.contains(event.relatedTarget)
+    ) {
+      return;
+    }
+    this.clearDropTarget('');
+  }
+
+  protected dropOnRoot(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const sourcePath = event.dataTransfer?.getData(FILE_TREE_DRAG_DATA_TYPE) || this.draggedPath();
+    this.clearDropTarget('');
+    this.draggedPath.set(null);
+    if (sourcePath) {
+      this.moveRequested.emit({ sourcePath, destinationFolderPath: '' });
     }
   }
 
