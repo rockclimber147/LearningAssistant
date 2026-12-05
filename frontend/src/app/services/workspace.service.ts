@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { RuntimeConfigService } from './runtime-config.service';
 
 export interface FileNode {
   name: string;
@@ -22,7 +23,7 @@ export interface FileOperationResult {
 @Injectable({ providedIn: 'root' })
 export class WorkspaceService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8000/api/files';
+  private readonly apiUrl = `${inject(RuntimeConfigService).apiBaseUrl}/files`;
 
   getTree(): Observable<FileNode[]> {
     return this.http.get<FileNode[]>(this.apiUrl);
