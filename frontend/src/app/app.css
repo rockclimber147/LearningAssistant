@@ -105,6 +105,51 @@
   background: #75c991;
 }
 
+.header-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.sign-out,
+.auth-message button {
+  padding: 6px 10px;
+  border: 1px solid #454b56;
+  border-radius: 4px;
+  background: #2b2f36;
+  color: #d5d9e0;
+  font: inherit;
+  font-size: 11px;
+}
+
+.sign-out:hover,
+.auth-message button:hover {
+  border-color: #75a7ef;
+  color: #fff;
+}
+
+.logout-error {
+  color: #f28b82;
+  font-size: 11px;
+}
+
+.auth-message {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #1d1f24;
+  color: #cbd0d9;
+  font-size: 13px;
+}
+
+.auth-message p {
+  margin: 0;
+}
+
 .application-content {
   flex: 1;
   min-height: 0;
@@ -123,6 +168,10 @@
   .brand > span:last-child,
   .header-status {
     display: none;
+  }
+
+  .header-account {
+    gap: 4px;
   }
 
   .application-tabs button {

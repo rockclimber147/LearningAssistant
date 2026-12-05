@@ -1,33 +1,49 @@
-<div class="application-shell">
-  <header class="application-header">
-    <a class="brand" href="/" aria-label="LearningAssistant home">
-      <span class="brand-mark" aria-hidden="true">L</span>
-      <span>LearningAssistant</span>
-    </a>
-    <nav class="application-tabs" aria-label="Application tabs">
-      <button
-        type="button"
-        [class.active]="activeTab() === 'workspace'"
-        [attr.aria-current]="activeTab() === 'workspace' ? 'page' : null"
-        (click)="activeTab.set('workspace')"
-      >
-        <span class="tab-mark" aria-hidden="true">M</span>
-        Markdown Workspace
-      </button>
-      <button
-        type="button"
-        [class.active]="activeTab() === 'health'"
-        [attr.aria-current]="activeTab() === 'health' ? 'page' : null"
-        (click)="activeTab.set('health')"
-      >
-        <span class="health-tab-mark" aria-hidden="true">●</span>
-        Health Check
-      </button>
-    </nav>
-    <span class="header-status"><span aria-hidden="true"></span>LOCAL</span>
-  </header>
-  <div class="application-content">
-    <app-workspace [class.inactive]="activeTab() !== 'workspace'"></app-workspace>
-    <app-health-check [class.inactive]="activeTab() !== 'health'"></app-health-check>
+@if (auth.status() === 'checking') {
+  <main class="auth-message" aria-live="polite">Checking your login…</main>
+} @else if (auth.status() === 'unavailable') {
+  <main class="auth-message" role="alert">
+    <p>{{ auth.connectionError() }}</p>
+    <button type="button" (click)="retrySessionCheck()">Retry</button>
+  </main>
+} @else if (auth.status() === 'unauthenticated') {
+  <app-login></app-login>
+} @else {
+  <div class="application-shell">
+    <header class="application-header">
+      <a class="brand" href="/" aria-label="LearningAssistant home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span>LearningAssistant</span>
+      </a>
+      <nav class="application-tabs" aria-label="Application tabs">
+        <button
+          type="button"
+          [class.active]="activeTab() === 'workspace'"
+          [attr.aria-current]="activeTab() === 'workspace' ? 'page' : null"
+          (click)="selectTab('workspace')"
+        >
+          <span class="tab-mark" aria-hidden="true">M</span>
+          Markdown Workspace
+        </button>
+        <button
+          type="button"
+          [class.active]="activeTab() === 'health'"
+          [attr.aria-current]="activeTab() === 'health' ? 'page' : null"
+          (click)="selectTab('health')"
+        >
+          <span class="health-tab-mark" aria-hidden="true">●</span>
+          Health Check
+        </button>
+      </nav>
+      <div class="header-account">
+        @if (logoutError()) {
+          <span class="logout-error" role="alert">{{ logoutError() }}</span>
+        }
+        <button type="button" class="sign-out" (click)="logout()">Sign out</button>
+      </div>
+    </header>
+    <div class="application-content">
+      <app-workspace [class.inactive]="activeTab() !== 'workspace'"></app-workspace>
+      <app-health-check [class.inactive]="activeTab() !== 'health'"></app-health-check>
+    </div>
   </div>
-</div>
+}

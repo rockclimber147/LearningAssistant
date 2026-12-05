@@ -13,7 +13,7 @@ from app.models.files import (
 from app.services.file_service import FileService
 
 
-router = APIRouter(prefix="/api/files", tags=["files"])
+router = APIRouter(prefix="/files", tags=["files"])
 
 
 @router.get("", response_model=list[FileNode])

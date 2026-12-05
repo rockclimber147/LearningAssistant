@@ -23,8 +23,11 @@
   * **As the** sole user, **I want to** log in securely to the web interface, **so that** unauthorized users cannot access my notes or use my API resources.
   * **Acceptance Criteria:**
     * A login screen is built in Angular.
-    * FastAPI implements a simple JWT authentication or session token.
-    * Unauthenticated requests to the API or UI are rejected.
+    * FastAPI verifies a server-configured password hash and issues an HttpOnly session cookie.
+    * Unauthenticated requests to protected API routes and application UI are rejected.
+    * Authentication survives page refresh until the session expires or the user signs out.
+    * The selected application tab and open Markdown file are restored after refresh.
+  * **Delivered:** Added a password login page, Argon2id password verification, a signed 12-hour HttpOnly session cookie, logout, and authentication checks for all application `/api` routes except the auth endpoints. The frontend restores authentication from the cookie and persists the selected tab and Markdown path in local storage. Login secrets are configured through the backend environment; local setup is documented in the frontend README. A minimal `/health` liveness endpoint remains public.
 
 ## Epic 2: Document Management (UI & Storage)
 

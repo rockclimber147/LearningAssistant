@@ -71,6 +71,23 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 
 ## Docker Compose
 
+The backend now requires a password hash and session signing secret. Create the local, gitignored environment file once:
+
+```powershell
+if (-not (Test-Path .env)) {
+  Copy-Item .env.example .env
+}
+docker compose run --build --rm --no-deps backend python scripts/generate_auth_env.py
+```
+
+Choose a password with at least 12 characters. Copy the two generated `LEARNING_ASSISTANT_*` lines into `.env`, replacing the empty values, then start the app:
+
+```powershell
+docker compose up --build
+```
+
+The generated password hash and signing secret are passed only to the backend container. The local `.env.example` sets `LEARNING_ASSISTANT_COOKIE_SECURE=false` because the development server uses HTTP; production must use HTTPS and set it to `true`. Compose defaults the setting to `true` if it is omitted. Do not reuse the development password or signing secret in production.
+
 The frontend container uses its own `/app/node_modules` volume so Windows host dependencies are not mounted into Linux. If `package.json` or `package-lock.json` changes, renew that anonymous volume while rebuilding the frontend:
 
 ```bash

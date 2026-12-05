@@ -57,6 +57,7 @@ export class WorkspaceComponent implements OnInit {
   protected readonly messages = signal<ConsoleMessage[]>([]);
   protected readonly isDirty = computed(() => this.markdown() !== this.savedMarkdown());
   private discardChangesConfirmedForCreate = false;
+  private hasRestoredSelectedFile = false;
 
   ngOnInit(): void {
     this.refreshTree();
@@ -66,6 +67,7 @@ export class WorkspaceComponent implements OnInit {
     this.workspaceService.getTree().subscribe({
       next: (tree) => {
         this.files.set(tree);
+        this.restoreSelectedFile(tree);
         this.appendMessage('Workspace files loaded.');
       },
       error: (error: unknown) =>
@@ -107,6 +109,7 @@ export class WorkspaceComponent implements OnInit {
     this.workspaceService.readMarkdown(file.canonical_path).subscribe({
       next: (result) => {
         this.selectedPath.set(result.path);
+        this.rememberSelectedFile(result.path);
         this.activeDirectory.set(this.parentDirectory(result.path));
         this.loadedMarkdown.set(result.content);
         this.markdown.set(result.content);
@@ -326,6 +329,7 @@ export class WorkspaceComponent implements OnInit {
         const selectedPath = this.selectedPath();
         if (selectedPath && this.isSameOrDescendant(selectedPath, node.canonical_path)) {
           this.selectedPath.set(null);
+          this.rememberSelectedFile(null);
           this.loadedMarkdown.set('');
           this.markdown.set('');
           this.savedMarkdown.set('');
@@ -357,7 +361,9 @@ export class WorkspaceComponent implements OnInit {
 
     const selectedPath = this.selectedPath();
     if (selectedPath) {
-      this.selectedPath.set(remap(selectedPath));
+      const updatedPath = remap(selectedPath);
+      this.selectedPath.set(updatedPath);
+      this.rememberSelectedFile(updatedPath);
     }
     this.activeDirectory.update(remap);
     this.expandedFolders.update((expanded) => new Set([...expanded].map(remap)));
@@ -390,6 +396,62 @@ export class WorkspaceComponent implements OnInit {
   private parentDirectory(path: string): string {
     const separator = path.lastIndexOf('/');
     return separator === -1 ? '' : path.slice(0, separator);
+  }
+
+  private restoreSelectedFile(tree: FileNode[]): void {
+    if (this.hasRestoredSelectedFile) {
+      return;
+    }
+
+    this.hasRestoredSelectedFile = true;
+    const savedPath = this.readSavedSelectedFile();
+    if (!savedPath) {
+      return;
+    }
+
+    const savedFile = this.findFile(tree, savedPath);
+    if (!savedFile) {
+      this.rememberSelectedFile(null);
+      return;
+    }
+
+    this.expandToDirectory(this.parentDirectory(savedPath));
+    this.openFile(savedFile, true);
+  }
+
+  private findFile(nodes: FileNode[], path: string): FileNode | null {
+    for (const node of nodes) {
+      if (node.canonical_path === path) {
+        return node.is_folder ? null : node;
+      }
+
+      const childMatch = this.findFile(node.children, path);
+      if (childMatch) {
+        return childMatch;
+      }
+    }
+    return null;
+  }
+
+  private readSavedSelectedFile(): string | null {
+    try {
+      return localStorage.getItem('learning-assistant.selected-file');
+    } catch (error) {
+      console.warn('Could not restore the last opened Markdown file.', error);
+      return null;
+    }
+  }
+
+  private rememberSelectedFile(path: string | null): void {
+    try {
+      if (path) {
+        localStorage.setItem('learning-assistant.selected-file', path);
+      } else {
+        localStorage.removeItem('learning-assistant.selected-file');
+      }
+    } catch (error) {
+      console.warn('Could not persist the last opened Markdown file.', error);
+    }
   }
 
   private appendMessage(text: string, isError = false): void {

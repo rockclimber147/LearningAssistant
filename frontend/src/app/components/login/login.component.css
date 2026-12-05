@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.login-page {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  padding: 24px;
+  background: #1d1f24;
+  color: #e1e4e9;
+}
+
+.login-card {
+  display: flex;
+  width: min(100%, 360px);
+  flex-direction: column;
+  align-items: center;
+  padding: 34px;
+  border: 1px solid #383d46;
+  border-radius: 8px;
+  background: #25282e;
+  box-shadow: 0 16px 48px #0005;
+}
+
+.brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #547bb4;
+  border-radius: 7px;
+  background: #304d75;
+  color: #c8dcfb;
+  font-family: Georgia, serif;
+  font-size: 21px;
+}
+
+h1 {
+  margin: 18px 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.login-card > p {
+  margin: 0 0 24px;
+  color: #aeb4be;
+  font-size: 13px;
+}
+
+form {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 9px;
+}
+
+label {
+  color: #cbd0d9;
+  font-size: 12px;
+}
+
+input {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #454b56;
+  border-radius: 4px;
+  outline: none;
+  background: #191b20;
+  color: #f0f2f5;
+  font: inherit;
+}
+
+input:focus {
+  border-color: #75a7ef;
+}
+
+button {
+  height: 36px;
+  margin-top: 8px;
+  border: 1px solid #4d78bd;
+  border-radius: 4px;
+  background: #3569ad;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.login-error {
+  margin: 2px 0 0;
+  color: #f28b82;
+  font-size: 12px;
+}

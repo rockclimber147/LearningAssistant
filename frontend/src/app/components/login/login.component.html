@@ -1,0 +1,26 @@
+<main class="login-page">
+  <section class="login-card" aria-labelledby="login-title">
+    <span class="brand-mark" aria-hidden="true">L</span>
+    <h1 id="login-title">LearningAssistant</h1>
+    <p>Enter your password to continue.</p>
+    <form (submit)="submit($event)">
+      <label for="app-password">Password</label>
+      <input
+        id="app-password"
+        type="password"
+        autocomplete="current-password"
+        minlength="12"
+        [value]="password()"
+        (input)="updatePassword($event)"
+        [disabled]="isSubmitting()"
+        required
+      />
+      @if (errorMessage()) {
+        <p class="login-error" role="alert">{{ errorMessage() }}</p>
+      }
+      <button type="submit" [disabled]="isSubmitting() || password().length < 12">
+        {{ isSubmitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+  </section>
+</main>

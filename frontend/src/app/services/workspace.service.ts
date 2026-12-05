@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { AuthService } from './auth.service';
 import { RuntimeConfigService } from './runtime-config.service';
 
 export interface FileNode {
@@ -23,6 +24,7 @@ export interface FileOperationResult {
 @Injectable({ providedIn: 'root' })
 export class WorkspaceService {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
   private readonly apiUrl = `${inject(RuntimeConfigService).apiBaseUrl}/files`;
 
   getTree(): Observable<FileNode[]> {
@@ -61,6 +63,10 @@ export class WorkspaceService {
 
   describeError(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
+      if (error.status === 401) {
+        this.auth.markUnauthenticated();
+      }
+
       if (typeof error.error === 'object' && error.error !== null && 'detail' in error.error) {
         const detail: unknown = error.error.detail;
         if (typeof detail === 'string') {
