@@ -13,6 +13,7 @@ import {
   ConsolePanelComponent,
 } from '../components/console-panel/console-panel.component';
 import {
+  FileTreeCreationType,
   FileTreeActionRequest,
   FileTreeComponent,
   FILE_TREE_DRAG_DATA_TYPE,
@@ -20,7 +21,7 @@ import {
 import { MarkdownEditorComponent } from '../components/markdown-editor/markdown-editor.component';
 import { FileNode, WorkspaceService } from '../services/workspace.service';
 
-type CreationType = 'file' | 'folder';
+type CreationType = FileTreeCreationType;
 
 @Component({
   selector: 'app-workspace',
@@ -51,6 +52,7 @@ export class WorkspaceComponent implements OnInit {
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
   protected readonly creationType = signal<CreationType | null>(null);
+  protected readonly creationDirectory = signal<string | null>(null);
   protected readonly newItemName = signal('');
   protected readonly renameTarget = signal<FileNode | null>(null);
   protected readonly renameName = signal('');
@@ -155,18 +157,23 @@ export class WorkspaceComponent implements OnInit {
     this.discardChangesConfirmedForCreate = hasUnsavedChanges;
     this.renameTarget.set(null);
     this.renameName.set('');
+    const directoryPath = this.activeDirectory();
+    this.creationDirectory.set(directoryPath);
+    this.expandToDirectory(directoryPath);
     this.creationType.set(type);
     this.newItemName.set('');
   }
 
   protected cancelCreation(): void {
     this.creationType.set(null);
+    this.creationDirectory.set(null);
     this.newItemName.set('');
     this.discardChangesConfirmedForCreate = false;
   }
 
   protected beginRename(node: FileNode): void {
     this.creationType.set(null);
+    this.creationDirectory.set(null);
     this.newItemName.set('');
     this.renameTarget.set(node);
     this.renameName.set(node.name);
@@ -177,11 +184,11 @@ export class WorkspaceComponent implements OnInit {
     this.renameName.set('');
   }
 
-  protected createItem(event: Event): void {
-    event.preventDefault();
+  protected createItem(): void {
     const type = this.creationType();
+    const directoryPath = this.creationDirectory();
     const name = this.newItemName().trim();
-    if (!type || !name) {
+    if (!type || directoryPath === null || !name) {
       return;
     }
     if (name.includes('/') || name.includes('\\')) {
@@ -193,7 +200,7 @@ export class WorkspaceComponent implements OnInit {
     if (type === 'file' && !fileName.toLowerCase().endsWith('.md')) {
       fileName = `${fileName}.md`;
     }
-    const path = [this.activeDirectory(), fileName].filter(Boolean).join('/');
+    const path = [directoryPath, fileName].filter(Boolean).join('/');
     this.workspaceService.createItem(path, type === 'folder').subscribe({
       next: (result) => {
         this.appendMessage(result.message);
@@ -387,10 +394,6 @@ export class WorkspaceComponent implements OnInit {
       }
       return updated;
     });
-  }
-
-  protected updateNewItemName(event: Event): void {
-    this.newItemName.set((event.target as HTMLInputElement).value);
   }
 
   private parentDirectory(path: string): string {

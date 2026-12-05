@@ -74,6 +74,22 @@ resource "azurerm_user_assigned_identity" "application_runtime" {
   tags = azurerm_resource_group.application.tags
 }
 
+resource "azurerm_user_assigned_identity" "github_deployment" {
+  name                = "id-learningassistant-github-deploy-${random_string.storage_suffix.result}"
+  location            = azurerm_resource_group.application.location
+  resource_group_name = azurerm_resource_group.application.name
+
+  tags = azurerm_resource_group.application.tags
+}
+
+resource "azurerm_federated_identity_credential" "github_production" {
+  name                      = "github-production"
+  user_assigned_identity_id = azurerm_user_assigned_identity.github_deployment.id
+  issuer                    = "https://token.actions.githubusercontent.com"
+  subject                   = "repo:rockclimber147/LearningAssistant:environment:production"
+  audience                  = ["api://AzureADTokenExchange"]
+}
+
 resource "azurerm_key_vault" "application" {
   name                       = "kvla${random_string.storage_suffix.result}"
   location                   = azurerm_resource_group.application.location
@@ -102,6 +118,13 @@ resource "azurerm_role_assignment" "runtime_key_vault_secrets" {
   scope                = azurerm_key_vault.application.id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_user_assigned_identity.application_runtime.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "github_deployment_acr_push" {
+  scope                = azurerm_container_registry.application.id
+  role_definition_name = "AcrPush"
+  principal_id         = azurerm_user_assigned_identity.github_deployment.principal_id
   principal_type       = "ServicePrincipal"
 }
 
@@ -271,6 +294,12 @@ resource "azurerm_container_app" "frontend" {
     azurerm_role_assignment.runtime_acr_pull,
   ]
 
+  lifecycle {
+    ignore_changes = [
+      template[0].container[0].image,
+    ]
+  }
+
   tags = azurerm_resource_group.application.tags
 }
 
@@ -406,5 +435,32 @@ resource "azurerm_container_app" "backend" {
     azurerm_role_assignment.runtime_key_vault_secrets,
   ]
 
+  lifecycle {
+    ignore_changes = [
+      template[0].container[0].image,
+    ]
+  }
+
   tags = azurerm_resource_group.application.tags
+}
+
+resource "azurerm_role_assignment" "github_deployment_frontend" {
+  scope                = azurerm_container_app.frontend.id
+  role_definition_name = "Container Apps Contributor"
+  principal_id         = azurerm_user_assigned_identity.github_deployment.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "github_deployment_backend" {
+  scope                = azurerm_container_app.backend.id
+  role_definition_name = "Container Apps Contributor"
+  principal_id         = azurerm_user_assigned_identity.github_deployment.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "github_deployment_environment_reader" {
+  scope                = azurerm_container_app_environment.application.id
+  role_definition_name = "Reader"
+  principal_id         = azurerm_user_assigned_identity.github_deployment.principal_id
+  principal_type       = "ServicePrincipal"
 }

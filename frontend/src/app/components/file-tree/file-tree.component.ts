@@ -2,7 +2,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   HostListener,
+  ViewChild,
   input,
   output,
   signal,
@@ -10,6 +12,7 @@ import {
 import { FileNode } from '../../services/workspace.service';
 
 export type FileTreeAction = 'create-file' | 'create-folder' | 'rename' | 'delete';
+export type FileTreeCreationType = 'file' | 'folder';
 
 export interface FileTreeActionRequest {
   action: FileTreeAction;
@@ -38,9 +41,15 @@ export class FileTreeComponent {
   readonly selectedPath = input<string | null>(null);
   readonly activeDirectory = input('');
   readonly expandedFolders = input.required<Set<string>>();
+  readonly creationType = input<FileTreeCreationType | null>(null);
+  readonly creationDirectory = input<string | null>(null);
+  readonly newItemName = input('');
   readonly folderSelected = output<FileNode>();
   readonly fileSelected = output<FileNode>();
   readonly actionRequested = output<FileTreeActionRequest>();
+  readonly newItemNameChange = output<string>();
+  readonly createRequested = output<void>();
+  readonly creationCancelled = output<void>();
   readonly moveRequested = output<{
     sourcePath: string;
     destinationFolderPath: string;
@@ -50,8 +59,30 @@ export class FileTreeComponent {
   protected readonly draggedOverPath = signal<string | null>(null);
   private readonly draggedPath = signal<string | null>(null);
 
+  @ViewChild('creationInput')
+  private set creationInput(inputElement: ElementRef<HTMLInputElement> | undefined) {
+    inputElement?.nativeElement.focus();
+  }
+
   protected isExpanded(path: string): boolean {
     return this.expandedFolders().has(path);
+  }
+
+  protected showsCreationAt(path: string): boolean {
+    return this.creationType() !== null && this.creationDirectory() === path;
+  }
+
+  protected updateCreationName(event: Event): void {
+    this.newItemNameChange.emit((event.target as HTMLInputElement).value);
+  }
+
+  protected submitCreation(event: Event): void {
+    event.preventDefault();
+    this.createRequested.emit();
+  }
+
+  protected cancelCreation(): void {
+    this.creationCancelled.emit();
   }
 
   protected toggleFolder(folder: FileNode): void {

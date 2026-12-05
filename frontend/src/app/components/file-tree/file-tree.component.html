@@ -1,4 +1,22 @@
 <div class="tree-surface" (contextmenu)="showBlankMenu($event)" (click)="closeContextMenu()">
+  <ng-template #creationRow>
+    @if (creationType(); as type) {
+      <form class="create-item-form" (submit)="submitCreation($event)">
+        <span aria-hidden="true">{{ type === 'file' ? 'M' : 'D' }}</span>
+        <input
+          #creationInput
+          type="text"
+          [attr.aria-label]="type === 'file' ? 'New Markdown file name' : 'New folder name'"
+          [placeholder]="type === 'file' ? 'filename.md' : 'folder name'"
+          [value]="newItemName()"
+          (input)="updateCreationName($event)"
+          (keydown.escape)="cancelCreation()"
+        />
+        <button type="submit" aria-label="Create">↵</button>
+      </form>
+    }
+  </ng-template>
+
   <ng-template #nodeList let-nodes>
     @for (node of nodes; track node.canonical_path) {
       @if (node.is_folder) {
@@ -29,6 +47,9 @@
         </button>
         @if (isExpanded(node.canonical_path)) {
           <div class="tree-children">
+            @if (showsCreationAt(node.canonical_path)) {
+              <ng-container *ngTemplateOutlet="creationRow"></ng-container>
+            }
             <ng-container
               *ngTemplateOutlet="nodeList; context: { $implicit: node.children }"
             ></ng-container>
@@ -57,6 +78,10 @@
       <p class="empty-tree">No files yet. Create a Markdown file to get started.</p>
     }
   </ng-template>
+
+  @if (showsCreationAt('')) {
+    <ng-container *ngTemplateOutlet="creationRow"></ng-container>
+  }
 
   <ng-container *ngTemplateOutlet="nodeList; context: { $implicit: nodes() }"></ng-container>
 

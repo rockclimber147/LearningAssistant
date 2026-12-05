@@ -74,4 +74,76 @@ describe('WorkspaceComponent persistence', () => {
     );
     expect(localStorage.getItem('learning-assistant.selected-file')).toBe('docs/notes.md');
   });
+
+  it('shows and focuses file and folder creation inputs inside the target folder', () => {
+    const fixture = TestBed.createComponent(WorkspaceComponent);
+    fixture.detectChanges();
+
+    const httpTesting = TestBed.inject(HttpTestingController);
+    httpTesting.expectOne('http://localhost:8000/api/files').flush([
+      {
+        name: 'docs',
+        canonical_path: 'docs',
+        is_folder: true,
+        children: [
+          {
+            name: 'notes.md',
+            canonical_path: 'docs/notes.md',
+            is_folder: false,
+            children: [],
+          },
+        ],
+      },
+    ]);
+    httpTesting
+      .expectOne(
+        (request) =>
+          request.url === 'http://localhost:8000/api/files/content' &&
+          request.params.get('path') === 'docs/notes.md',
+      )
+      .flush({ path: 'docs/notes.md', content: '# Existing document' });
+    fixture.detectChanges();
+
+    const folder = fixture.nativeElement.querySelector('.folder-row') as HTMLButtonElement;
+    folder.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    const contextButtons = fixture.nativeElement.querySelectorAll(
+      '.context-menu button',
+    ) as NodeListOf<HTMLButtonElement>;
+    const newFileAction = Array.from(contextButtons).find(
+      (button) => button.textContent?.trim() === 'New Markdown File',
+    );
+    expect(newFileAction).toBeDefined();
+    newFileAction?.click();
+    fixture.detectChanges();
+
+    const creationRow = fixture.nativeElement.querySelector(
+      '.tree-children .create-item-form',
+    ) as HTMLFormElement | null;
+    const input = creationRow?.querySelector('input');
+    expect(creationRow).not.toBeNull();
+    expect(input).not.toBeNull();
+    expect(document.activeElement).toBe(input);
+
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    folder.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    const newFolderAction = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.context-menu button',
+      ) as NodeListOf<HTMLButtonElement>,
+    ).find((button) => button.textContent?.trim() === 'New Folder');
+    expect(newFolderAction).toBeDefined();
+    newFolderAction?.click();
+    fixture.detectChanges();
+
+    const folderInput = fixture.nativeElement.querySelector(
+      '.tree-children .create-item-form input',
+    ) as HTMLInputElement | null;
+    expect(folderInput).not.toBeNull();
+    expect(document.activeElement).toBe(folderInput);
+  });
 });

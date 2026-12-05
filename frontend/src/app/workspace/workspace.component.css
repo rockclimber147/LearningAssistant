@@ -37,7 +37,7 @@
 }
 
 .explorer-actions button,
-.create-item-form button {
+.rename-item-form button {
   width: 25px;
   height: 25px;
   border: 0;
@@ -48,7 +48,7 @@
 }
 
 .explorer-actions button:hover,
-.create-item-form button:hover {
+.rename-item-form button:hover {
   background: #373c45;
   color: #fff;
 }
@@ -90,7 +90,7 @@
   font-weight: 700;
 }
 
-.create-item-form {
+.rename-item-form {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -98,7 +98,7 @@
   color: #7ec6a1;
 }
 
-.create-item-form input {
+.rename-item-form input {
   width: 100%;
   min-width: 0;
   height: 25px;
