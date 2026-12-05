@@ -36,6 +36,21 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Deployment configuration
+
+The frontend loads `runtime-config.json` before starting and uses its `apiBaseUrl` for backend requests. The checked-in `public/runtime-config.json` points to the local backend for development.
+
+For deployment, set `LEARNING_ASSISTANT_API_BASE_URL` and run:
+
+```powershell
+$env:LEARNING_ASSISTANT_API_BASE_URL = "https://api.example.com/api"
+npm run build:deployment
+```
+
+The deployment build writes the URL to `dist/frontend/browser/runtime-config.json`. In GitHub Actions, set `LEARNING_ASSISTANT_API_BASE_URL` as a workflow or environment variable. This value is delivered to browsers and must not contain secrets.
+
+Set `LEARNING_ASSISTANT_CORS_ORIGINS` on the backend to a comma-separated list of exact frontend origins, such as `https://app.example.com`. Local Docker Compose defaults this to `http://localhost:4200`. Origins must include `http://` or `https://` and must not include a path.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:

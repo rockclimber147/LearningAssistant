@@ -5,6 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "configure:runtime": "node scripts/write-runtime-config.mjs",
+    "build:deployment": "ng build --configuration production && npm run configure:runtime -- dist/frontend/browser",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
