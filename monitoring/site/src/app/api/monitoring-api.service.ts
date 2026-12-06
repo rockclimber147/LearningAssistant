@@ -7,6 +7,13 @@ interface HealthResponse {
   status: 'ok';
 }
 
+export interface ResourceSummary {
+  id: string;
+  name: string;
+  type: string;
+  location: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MonitoringApiService {
   constructor(
@@ -15,18 +22,55 @@ export class MonitoringApiService {
   ) {}
 
   async checkHealth(): Promise<void> {
-    const accessToken = await this.auth.acquireAccessToken();
-    const response = await firstValueFrom(
-      this.http.get<unknown>(`${this.auth.apiBaseUrl}/health`, {
-        cache: 'no-cache',
-        headers: { Authorization: `Bearer ${accessToken}` },
-      }),
-    );
+    const response = await this.request<unknown>('/health');
 
     if (!isHealthResponse(response)) {
       throw new Error('The monitoring API returned an invalid health response.');
     }
   }
+
+  async listResources(): Promise<ResourceSummary[]> {
+    const response = await this.request<unknown>('/resources');
+
+    if (!isResourceInventoryResponse(response)) {
+      throw new Error('The monitoring API returned an invalid resources response.');
+    }
+
+    return response.resources;
+  }
+
+  private async request<T>(path: string): Promise<T> {
+    const accessToken = await this.auth.acquireAccessToken();
+    return firstValueFrom(
+      this.http.get<T>(`${this.auth.apiBaseUrl}${path}`, {
+        cache: 'no-cache',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }),
+    );
+  }
+}
+
+function isResourceInventoryResponse(
+  value: unknown,
+): value is { resources: ResourceSummary[] } {
+  return (
+    isRecord(value) &&
+    Array.isArray(value['resources']) &&
+    value['resources'].every(isResourceSummary)
+  );
+}
+
+function isResourceSummary(value: unknown): value is ResourceSummary {
+  return (
+    isRecord(value) &&
+    typeof value['id'] === 'string' &&
+    value['id'].length > 0 &&
+    typeof value['name'] === 'string' &&
+    value['name'].length > 0 &&
+    typeof value['type'] === 'string' &&
+    value['type'].length > 0 &&
+    (value['location'] === null || typeof value['location'] === 'string')
+  );
 }
 
 function isHealthResponse(value: unknown): value is HealthResponse {

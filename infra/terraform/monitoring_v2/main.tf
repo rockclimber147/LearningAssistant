@@ -71,15 +71,24 @@ resource "azurerm_function_app_flex_consumption" "monitoring_v2" {
   location            = azurerm_resource_group.monitoring_v2.location
   service_plan_id     = azurerm_service_plan.functions.id
 
-  storage_container_type                         = "blobContainer"
-  storage_container_endpoint                     = "${azurerm_storage_account.functions.primary_blob_endpoint}${azurerm_storage_container.functions.name}"
-  storage_authentication_type                    = "StorageAccountConnectionString"
-  storage_access_key                             = azurerm_storage_account.functions.primary_access_key
+  storage_container_type      = "blobContainer"
+  storage_container_endpoint  = "${azurerm_storage_account.functions.primary_blob_endpoint}${azurerm_storage_container.functions.name}"
+  storage_authentication_type = "StorageAccountConnectionString"
+  storage_access_key          = azurerm_storage_account.functions.primary_access_key
+  app_settings = {
+    AZURE_SUBSCRIPTION_ID = data.azurerm_client_config.current.subscription_id
+    AZURE_CLIENT_ID       = azurerm_user_assigned_identity.inventory_reader.client_id
+  }
   runtime_name                                   = "dotnet-isolated"
   runtime_version                                = "8.0"
   maximum_instance_count                         = 1
   https_only                                     = true
   webdeploy_publish_basic_authentication_enabled = false
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.inventory_reader.id]
+  }
 
   site_config {
     minimum_tls_version = "1.2"
@@ -126,6 +135,14 @@ resource "azurerm_user_assigned_identity" "deployer" {
   tags = azurerm_resource_group.monitoring_v2.tags
 }
 
+resource "azurerm_user_assigned_identity" "inventory_reader" {
+  name                = "id-la-monitoring-v2-reader-${random_string.suffix.result}"
+  resource_group_name = azurerm_resource_group.monitoring_v2.name
+  location            = azurerm_resource_group.monitoring_v2.location
+
+  tags = azurerm_resource_group.monitoring_v2.tags
+}
+
 resource "azurerm_federated_identity_credential" "github" {
   name                      = "github-monitoring-v2"
   user_assigned_identity_id = azurerm_user_assigned_identity.deployer.id
@@ -138,5 +155,12 @@ resource "azurerm_role_assignment" "deployer" {
   scope                = azurerm_function_app_flex_consumption.monitoring_v2.id
   role_definition_name = "Website Contributor"
   principal_id         = azurerm_user_assigned_identity.deployer.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "monitoring_reader" {
+  scope                = "/subscriptions/${data.azurerm_client_config.current.subscription_id}"
+  role_definition_name = "Reader"
+  principal_id         = azurerm_user_assigned_identity.inventory_reader.principal_id
   principal_type       = "ServicePrincipal"
 }

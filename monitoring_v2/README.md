@@ -2,11 +2,11 @@
 
 The replacement backend is being built independently from `monitoring/azurefunctions` so the Python implementation remains available for comparison until the C# version is validated.
 
-## Health endpoint and authentication
+## Health, authentication, and resource inventory
 
-`GET /api/health` returns `{"status":"ok"}` and `GET /api/ping` remains a smoke check. Both Function triggers use anonymous authorization because Function App Easy Auth is the outer security boundary; unauthenticated requests to the app return HTTP 401.
+`GET /api/health` returns `{"status":"ok"}`, `GET /api/ping` is a smoke check, and authenticated `GET /api/resources` returns resource IDs, names, types, and locations. Function triggers use anonymous authorization because Function App Easy Auth is the outer security boundary; unauthenticated requests to the app return HTTP 401.
 
-The .NET 8 isolated-worker Function App, Entra app registrations, and Free-tier Static Web App are managed in `infra/terraform/monitoring_v2`, in `rg-learningassistant-monitoring-v2`. Terraform state uses the existing state storage account and the separate key `monitoring-v2.terraform.tfstate`. The frontend uses MSAL to sign in and request a delegated API token. Easy Auth restricts access to the configured tenant, SPA, and the Entra user who runs Terraform. This increment does not grant Azure Reader permissions or expose resource inventory.
+The .NET 8 isolated-worker Function App, Entra app registrations, and Free-tier Static Web App are managed in `infra/terraform/monitoring_v2`, in `rg-learningassistant-monitoring-v2`. Terraform state uses the existing state storage account and the separate key `monitoring-v2.terraform.tfstate`. The frontend uses MSAL to sign in and request a delegated API token. Easy Auth restricts access to the configured tenant, SPA, and the Entra user who runs Terraform. A dedicated user-assigned identity, separate from the GitHub deployer identity, receives the subscription-level Reader role and is used only for ARM inventory queries. It grants no write access.
 
 Set `TF_VAR_entra_tenant_id` to the personal Entra tenant ID before running Terraform. For PowerShell:
 
@@ -15,6 +15,8 @@ $env:TF_VAR_entra_tenant_id = az account show --query tenantId --output tsv
 ```
 
 Run Terraform from the intended Entra user account. Its object ID is used to restrict API access to that account. The first sign-in may ask you to consent to the monitoring API permission.
+
+The inventory Function uses `DefaultAzureCredential`. Azure hosting selects the dedicated user-assigned identity attached by Terraform; for local execution, set `AZURE_SUBSCRIPTION_ID` and sign in with Azure CLI.
 
 ## Deploy the frontend
 
@@ -32,7 +34,7 @@ Create or update the GitHub Actions environment named `monitoring-v2` with:
 
 The deployment token is sensitive. Retrieve it locally with `terraform -chdir=infra/terraform/monitoring_v2 output -raw static_site_deploy_token` and add it directly as the GitHub environment secret; do not commit or share it.
 
-The GitHub workflow **Deploy monitoring v2 static site** builds and tests the Angular site, writes public runtime authentication configuration, and deploys it to the Static Web App. The frontend displays health status after sign-in and can retry the check.
+The GitHub workflow **Deploy monitoring v2 static site** builds and tests the Angular site, writes public runtime authentication configuration, and deploys it to the Static Web App. The frontend displays an inventory and health status after sign-in and can refresh the data.
 
 ## Deploy the API
 
@@ -45,6 +47,6 @@ The **Deploy monitoring v2** workflow publishes the C# project and deploys it wi
 | `MONITORING_V2_TENANT_ID` | `tenant_id` |
 | `MONITORING_V2_SUBSCRIPTION_ID` | `subscription_id` |
 
-Verify that an unauthenticated request to `/api/health` receives HTTP 401. Then open the Static Web App, sign in, and confirm the health indicator turns green.
+Terraform attaches the dedicated inventory identity to the Function App and selects it through `AZURE_CLIENT_ID`. Verify that an unauthenticated request to `/api/resources` receives HTTP 401. Then open the Static Web App, sign in, and confirm the resource inventory loads.
 
 To remove the v2 resources later, run `terraform destroy` from `infra/terraform/monitoring_v2` after reviewing the plan. This does not destroy the shared Terraform state storage account.

@@ -1,9 +1,19 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { MonitoringApiService } from './api/monitoring-api.service';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import {
+  MonitoringApiService,
+} from './api/monitoring-api.service';
+import type { ResourceSummary } from './api/monitoring-api.service';
 import { AuthService } from './auth/auth.service';
 
 type HealthStatus = 'checking' | 'healthy' | 'unavailable';
+type ResourceStatus = 'loading' | 'loaded' | 'unavailable';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,10 +31,26 @@ export class App {
   protected readonly healthStatus = signal<HealthStatus>('checking');
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly lastChecked = signal<string | null>(null);
+  protected readonly resourceStatus = signal<ResourceStatus>('loading');
+  protected readonly resourceError = signal<string | null>(null);
+  protected readonly resources = signal<ResourceSummary[]>([]);
+  protected readonly resourceCount = computed(() => this.resources().length);
+  protected readonly resourceTypeCount = computed(
+    () => new Set(this.resources().map((resource) => resource.type)).size,
+  );
+  protected readonly locationCount = computed(
+    () =>
+      new Set(
+        this.resources()
+          .map((resource) => resource.location)
+          .filter((location): location is string => location !== null),
+      ).size,
+  );
+  protected readonly lastUpdated = signal<string | null>(null);
 
   constructor() {
     if (this.auth.status() === 'signedIn') {
-      void this.checkHealth();
+      void this.refreshDashboard();
     }
   }
 
@@ -36,7 +62,11 @@ export class App {
     await this.auth.signOut();
   }
 
-  protected async checkHealth(): Promise<void> {
+  protected async refreshDashboard(): Promise<void> {
+    await Promise.all([this.checkHealth(), this.loadResources()]);
+  }
+
+  private async checkHealth(): Promise<void> {
     if (this.auth.status() !== 'signedIn') {
       return;
     }
@@ -53,6 +83,24 @@ export class App {
       this.errorMessage.set(getHealthErrorMessage(error));
     }
   }
+
+  private async loadResources(): Promise<void> {
+    if (this.auth.status() !== 'signedIn') {
+      return;
+    }
+
+    this.resourceStatus.set('loading');
+    this.resourceError.set(null);
+
+    try {
+      this.resources.set(await this.monitoringApi.listResources());
+      this.resourceStatus.set('loaded');
+      this.lastUpdated.set(new Date().toLocaleTimeString());
+    } catch (error) {
+      this.resourceStatus.set('unavailable');
+      this.resourceError.set(getResourceErrorMessage(error));
+    }
+  }
 }
 
 function getHealthErrorMessage(error: unknown): string {
@@ -65,4 +113,16 @@ function getHealthErrorMessage(error: unknown): string {
   }
 
   return error instanceof Error ? error.message : 'The monitoring API health check failed.';
+}
+
+function getResourceErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) {
+      return 'Could not reach the resource inventory API. Check the network and CORS configuration.';
+    }
+
+    return `Resource inventory returned HTTP ${error.status}${error.statusText ? ` ${error.statusText}` : ''}.`;
+  }
+
+  return error instanceof Error ? error.message : 'The Azure resource inventory could not be loaded.';
 }

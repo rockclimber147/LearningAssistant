@@ -2,16 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { vi } from 'vitest';
 import { MonitoringApiService } from './api/monitoring-api.service';
+import type { ResourceSummary } from './api/monitoring-api.service';
 import { AuthService } from './auth/auth.service';
 import { App } from './app';
 
 describe('App', () => {
   let checkHealth: () => Promise<void>;
+  let listResources: () => Promise<ResourceSummary[]>;
   let authStatus: ReturnType<typeof signal<'signedIn' | 'signedOut'>>;
   let signIn: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     checkHealth = async () => {};
+    listResources = async () => [];
     authStatus = signal<'signedIn' | 'signedOut'>('signedIn');
     signIn = vi.fn();
 
@@ -22,6 +25,7 @@ describe('App', () => {
           provide: MonitoringApiService,
           useValue: {
             checkHealth: () => checkHealth(),
+            listResources: () => listResources(),
           },
         },
         {
@@ -39,12 +43,22 @@ describe('App', () => {
   });
 
   it('checks API health on startup and displays success', async () => {
+    listResources = async () => [
+      {
+        id: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
+        name: 'demo-account',
+        type: 'Example/accounts',
+        location: 'centralus',
+      },
+    ];
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     fixture.detectChanges();
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('API is healthy');
+    expect(root.textContent).toContain('demo-account');
+    expect(root.textContent).toContain('1 types discovered');
     expect(root.querySelector('[role="alert"]')).toBeNull();
   });
 
@@ -73,7 +87,7 @@ describe('App', () => {
     expect(root.textContent).toContain('API is not reachable.');
 
     shouldFail = false;
-    root.querySelector<HTMLButtonElement>('button')?.click();
+    root.querySelector<HTMLButtonElement>('.refresh-button')?.click();
     await fixture.whenStable();
     fixture.detectChanges();
 

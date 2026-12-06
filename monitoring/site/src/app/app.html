@@ -1,22 +1,26 @@
-<main class="auth-page">
-  @switch (authenticationStatus()) {
-    @case ('initializing') {
+@switch (authenticationStatus()) {
+  @case ('initializing') {
+    <main class="auth-page">
       <section class="auth-card" aria-live="polite">
         <span class="brand-mark" aria-hidden="true">L</span>
         <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
         <h1>Preparing secure sign-in</h1>
         <p>Connecting to Microsoft Entra ID…</p>
       </section>
-    }
-    @case ('unconfigured') {
+    </main>
+  }
+  @case ('unconfigured') {
+    <main class="auth-page">
       <section class="auth-card" aria-labelledby="auth-title">
         <span class="brand-mark" aria-hidden="true">L</span>
         <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
         <h1 id="auth-title">Sign-in is not configured</h1>
         <p>The deployment is missing its Microsoft Entra authentication settings.</p>
       </section>
-    }
-    @case ('error') {
+    </main>
+  }
+  @case ('error') {
+    <main class="auth-page">
       <section class="auth-card" aria-labelledby="auth-title">
         <span class="brand-mark" aria-hidden="true">L</span>
         <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
@@ -25,8 +29,10 @@
           {{ authenticationError() ?? 'Microsoft Entra sign-in is unavailable.' }}
         </p>
       </section>
-    }
-    @case ('signedOut') {
+    </main>
+  }
+  @case ('signedOut') {
+    <main class="auth-page">
       <section class="auth-card" aria-labelledby="auth-title">
         <span class="brand-mark" aria-hidden="true">L</span>
         <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
@@ -39,49 +45,188 @@
           Sign in with Microsoft
         </button>
       </section>
-    }
-    @case ('signedIn') {
-      <section class="auth-card health-card" aria-labelledby="health-title">
-        <span class="brand-mark" aria-hidden="true">L</span>
-        <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
-        <h1 id="health-title">Monitoring API</h1>
-        <p>Signed in as {{ account()?.name ?? account()?.username }}.</p>
-
-        <div
-          class="health-status"
-          [class.health-status-ok]="healthStatus() === 'healthy'"
-          [class.health-status-error]="healthStatus() === 'unavailable'"
-          role="status"
-          aria-live="polite"
-        >
-          <span class="health-status-dot" aria-hidden="true"></span>
-          @switch (healthStatus()) {
-            @case ('checking') { Checking API health }
-            @case ('healthy') { API is healthy }
-            @case ('unavailable') { API is unavailable }
-          }
-        </div>
-
-        @if (errorMessage()) {
-          <p class="auth-error" role="alert">{{ errorMessage() }}</p>
-        }
-
-        @if (lastChecked()) {
-          <p class="health-last-checked">Last checked {{ lastChecked() }}</p>
-        }
-
-        <button
-          class="auth-primary"
-          type="button"
-          [disabled]="healthStatus() === 'checking'"
-          (click)="checkHealth()"
-        >
-          {{ healthStatus() === 'checking' ? 'Checking…' : 'Check again' }}
-        </button>
-        <button class="signout-button" type="button" (click)="signOut()">
-          Sign out
-        </button>
-      </section>
-    }
+    </main>
   }
-</main>
+  @case ('signedIn') {
+    <div class="application-shell">
+      <header class="application-header">
+        <a class="brand" href="/" aria-label="LearningAssistant monitoring home">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <span>LearningAssistant</span>
+          <span class="brand-divider">/</span>
+          <span class="brand-product">MONITORING V2</span>
+        </a>
+        <nav class="application-tabs" aria-label="Monitoring views">
+          <button class="active" type="button" aria-current="page">Azure resources</button>
+        </nav>
+        <div class="header-user">
+          <div class="account-actions">
+            <span class="account-name">{{ account()?.name ?? account()?.username }}</span>
+            <button class="signout-button" type="button" (click)="signOut()">Sign out</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace-layout">
+        <aside class="scope-sidebar" aria-label="Inventory scope">
+          <div class="sidebar-group">
+            <h2 class="sidebar-heading">SCOPE</h2>
+            <div class="scope-card">
+              <span class="scope-icon" aria-hidden="true">AZ</span>
+              <span class="scope-copy">
+                <strong>Azure subscription</strong>
+                <small>Read-only inventory</small>
+              </span>
+            </div>
+            <div class="sidebar-group resource-group">
+              <h2 class="sidebar-heading">RESOURCE TYPES</h2>
+              <div class="scope-empty">
+                <p>{{ resourceTypeCount() }} types discovered</p>
+                <small>Across {{ locationCount() }} Azure locations</small>
+              </div>
+            </div>
+          </div>
+          <div class="sidebar-footer">
+            <span class="resource-state">
+              <span
+                class="connection-indicator"
+                [class.connected]="healthStatus() === 'healthy'"
+                aria-hidden="true"
+              ></span>
+              <span>{{ healthStatus() === 'healthy' ? 'API is healthy' : 'API unavailable' }}</span>
+            </span>
+            <p>Authenticated with Microsoft Entra ID.</p>
+          </div>
+        </aside>
+
+        <main class="main-content">
+          <div class="page-toolbar">
+            <div class="breadcrumbs">
+              <span>Monitoring</span>
+              <span aria-hidden="true">/</span>
+              <strong>Azure resources</strong>
+            </div>
+            <button
+              class="refresh-button"
+              type="button"
+              [disabled]="healthStatus() === 'checking' || resourceStatus() === 'loading'"
+              (click)="refreshDashboard()"
+            >
+              {{ resourceStatus() === 'loading' ? 'Refreshing…' : 'Refresh' }}
+            </button>
+          </div>
+
+          <section class="dashboard-view">
+            <div class="page-heading">
+              <div>
+                <span class="eyebrow">SUBSCRIPTION OVERVIEW</span>
+                <h1>Azure resources</h1>
+                <p>Read-only inventory of resources visible to the monitoring identity.</p>
+              </div>
+              <div class="last-updated">
+                <span>LAST UPDATED</span>
+                <strong>{{ lastUpdated() ?? 'Not yet loaded' }}</strong>
+              </div>
+            </div>
+
+            @if (errorMessage()) {
+              <p class="resource-error" role="alert">{{ errorMessage() }}</p>
+            }
+
+            <div class="summary-grid">
+              <article class="summary-card">
+                <div class="summary-card-heading">
+                  <h2>Total resources</h2>
+                  <span class="summary-icon" aria-hidden="true">ALL</span>
+                </div>
+                <p class="summary-value">{{ resourceCount() }}</p>
+                <p class="summary-note">Visible in this subscription</p>
+              </article>
+              <article class="summary-card">
+                <div class="summary-card-heading">
+                  <h2>Resource types</h2>
+                  <span class="summary-icon" aria-hidden="true">TYP</span>
+                </div>
+                <p class="summary-value">{{ resourceTypeCount() }}</p>
+                <p class="summary-note">Distinct Azure resource types</p>
+              </article>
+              <article class="summary-card">
+                <div class="summary-card-heading">
+                  <h2>Locations</h2>
+                  <span class="summary-icon" aria-hidden="true">LOC</span>
+                </div>
+                <p class="summary-value">{{ locationCount() }}</p>
+                <p class="summary-note">Distinct deployment locations</p>
+              </article>
+            </div>
+
+            <section class="panel resources-view-panel" aria-labelledby="resources-title">
+              <header class="panel-header">
+                <div>
+                  <h2 id="resources-title">Resource inventory</h2>
+                  <p>Resource metadata from Azure Resource Manager</p>
+                </div>
+                <span class="panel-count">{{ resourceCount() }} resources</span>
+              </header>
+
+              @if (resourceError()) {
+                <div class="empty-state" role="alert">
+                  <span class="empty-state-mark" aria-hidden="true">!</span>
+                  <strong>Could not load Azure resources</strong>
+                  <p>{{ resourceError() }}</p>
+                </div>
+              } @else if (resourceStatus() === 'loading') {
+                <div class="empty-state" role="status" aria-live="polite">
+                  <span class="empty-state-mark" aria-hidden="true">…</span>
+                  <strong>Loading resource inventory</strong>
+                  <p>Querying Azure Resource Manager with the monitoring identity.</p>
+                </div>
+              } @else if (resources().length === 0) {
+                <div class="empty-state">
+                  <span class="empty-state-mark" aria-hidden="true">—</span>
+                  <strong>No resources found</strong>
+                  <p>The monitoring identity did not find any resources in this subscription.</p>
+                </div>
+              } @else {
+                <div class="table-scroll">
+                  <table class="resource-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">NAME</th>
+                        <th scope="col">TYPE</th>
+                        <th scope="col">LOCATION</th>
+                        <th scope="col">RESOURCE ID</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (resource of resources(); track resource.id) {
+                        <tr>
+                          <td class="resource-name">{{ resource.name }}</td>
+                          <td>{{ resource.type }}</td>
+                          <td>{{ resource.location ?? 'Global / not specified' }}</td>
+                          <td class="resource-id">{{ resource.id }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </section>
+          </section>
+        </main>
+      </div>
+
+      <footer class="status-bar">
+        <div class="status-bar-left">
+          <span
+            class="status-dot"
+            [class.connected]="healthStatus() === 'healthy'"
+            aria-hidden="true"
+          ></span>
+          <span>{{ healthStatus() === 'healthy' ? 'API connected' : 'Checking API' }}</span>
+        </div>
+        <span class="status-bar-right">Subscription Reader · read-only</span>
+      </footer>
+    </div>
+  }
+}

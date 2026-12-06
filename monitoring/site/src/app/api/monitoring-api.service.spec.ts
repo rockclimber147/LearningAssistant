@@ -53,6 +53,45 @@ describe('MonitoringApiService', () => {
 
     await expect(healthRequest).rejects.toThrow('invalid health response');
   });
+
+  it('loads the authenticated Azure resource inventory', async () => {
+    const inventoryRequest = service.listResources();
+    const inventory = await waitForRequest(
+      httpTesting,
+      'https://monitor.example.test/api/resources',
+    );
+    expect(inventory.request.headers.get('Authorization')).toBe('Bearer test-access-token');
+    inventory.flush({
+      resources: [
+        {
+          id: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
+          name: 'demo',
+          type: 'Example/accounts',
+          location: 'centralus',
+        },
+      ],
+    });
+
+    await expect(inventoryRequest).resolves.toEqual([
+      {
+        id: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
+        name: 'demo',
+        type: 'Example/accounts',
+        location: 'centralus',
+      },
+    ]);
+  });
+
+  it('rejects malformed resource inventory responses', async () => {
+    const inventoryRequest = service.listResources();
+    const inventory = await waitForRequest(
+      httpTesting,
+      'https://monitor.example.test/api/resources',
+    );
+    inventory.flush({ resources: [{ id: 'resource-without-required-fields' }] });
+
+    await expect(inventoryRequest).rejects.toThrow('invalid resources response');
+  });
 });
 
 async function waitForRequest(
