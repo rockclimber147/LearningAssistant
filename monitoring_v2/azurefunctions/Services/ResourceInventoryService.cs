@@ -48,6 +48,15 @@ public sealed class ResourceInventoryService
 
         void AddEdge(string source, string target, string relationship)
         {
+            if (!nodesById.TryGetValue(source, out var sourceNode) ||
+                !nodesById.TryGetValue(target, out var targetNode))
+            {
+                throw new InvalidOperationException(
+                    "Resource graph edges must reference resources in the graph.");
+            }
+
+            source = sourceNode.Id;
+            target = targetNode.Id;
             if (source.Equals(target, StringComparison.OrdinalIgnoreCase))
             {
                 return;

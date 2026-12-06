@@ -93,7 +93,7 @@ describe('MonitoringApiService', () => {
     await expect(inventoryRequest).rejects.toThrow('invalid resources response');
   });
 
-  it('loads the authenticated resource graph', async () => {
+  it('normalizes resource graph edges to canonical ARM node IDs', async () => {
     const graphRequest = service.getResourceGraph();
     const graph = await waitForRequest(
       httpTesting,
@@ -117,8 +117,8 @@ describe('MonitoringApiService', () => {
       ],
       edges: [
         {
-          source: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
-          target: '/subscriptions/example/resourceGroups/demo/providers/Example/plans/demo',
+          source: '/subscriptions/example/RESOURCEGROUPS/demo/providers/Example/accounts/demo',
+          target: '/subscriptions/example/resourcegroups/demo/providers/Example/plans/demo',
           relationship: 'hosted by',
         },
       ],

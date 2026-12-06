@@ -57,7 +57,7 @@ export class MonitoringApiService {
       throw new Error('The monitoring API returned an invalid resource graph response.');
     }
 
-    return response;
+    return normalizeResourceGraph(response);
   }
 
   private async request<T>(path: string): Promise<T> {
@@ -123,6 +123,24 @@ function isResourceGraphEdge(value: unknown): value is ResourceGraphEdge {
     typeof value['relationship'] === 'string' &&
     value['relationship'].length > 0
   );
+}
+
+function normalizeResourceGraph(graph: ResourceGraph): ResourceGraph {
+  const nodeIds = new Map(
+    graph.nodes.map((node) => [node.id.toLowerCase(), node.id]),
+  );
+  const edges = graph.edges.map((edge) => {
+    const source = nodeIds.get(edge.source.toLowerCase());
+    const target = nodeIds.get(edge.target.toLowerCase());
+
+    if (!source || !target) {
+      throw new Error('The resource graph contains an edge to a missing node.');
+    }
+
+    return { ...edge, source, target };
+  });
+
+  return { nodes: graph.nodes, edges };
 }
 
 function isHealthResponse(value: unknown): value is HealthResponse {
