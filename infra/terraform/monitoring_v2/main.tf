@@ -1,0 +1,94 @@
+data "azurerm_client_config" "current" {}
+
+resource "random_string" "suffix" {
+  length  = 8
+  special = false
+  upper   = false
+}
+
+resource "azurerm_resource_group" "monitoring_v2" {
+  name     = var.resource_group_name
+  location = var.location
+
+  tags = {
+    application = "learning-assistant"
+    environment = "monitoring-v2"
+  }
+}
+
+resource "azurerm_storage_account" "functions" {
+  name                     = "lamonv2${random_string.suffix.result}"
+  resource_group_name      = azurerm_resource_group.monitoring_v2.name
+  location                 = azurerm_resource_group.monitoring_v2.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+  account_kind             = "StorageV2"
+
+  https_traffic_only_enabled      = true
+  min_tls_version                 = "TLS1_2"
+  allow_nested_items_to_be_public = false
+
+  tags = azurerm_resource_group.monitoring_v2.tags
+}
+
+resource "azurerm_storage_container" "functions" {
+  name                  = "functions"
+  storage_account_id    = azurerm_storage_account.functions.id
+  container_access_type = "private"
+}
+
+resource "azurerm_service_plan" "functions" {
+  name                = "plan-la-monitoring-v2-${random_string.suffix.result}"
+  resource_group_name = azurerm_resource_group.monitoring_v2.name
+  location            = azurerm_resource_group.monitoring_v2.location
+  os_type             = "Linux"
+  sku_name            = "FC1"
+
+  tags = azurerm_resource_group.monitoring_v2.tags
+}
+
+resource "azurerm_function_app_flex_consumption" "monitoring_v2" {
+  name                = "la-monitoring-v2-${random_string.suffix.result}"
+  resource_group_name = azurerm_resource_group.monitoring_v2.name
+  location            = azurerm_resource_group.monitoring_v2.location
+  service_plan_id     = azurerm_service_plan.functions.id
+
+  storage_container_type                         = "blobContainer"
+  storage_container_endpoint                     = "${azurerm_storage_account.functions.primary_blob_endpoint}${azurerm_storage_container.functions.name}"
+  storage_authentication_type                    = "StorageAccountConnectionString"
+  storage_access_key                             = azurerm_storage_account.functions.primary_access_key
+  runtime_name                                   = "dotnet-isolated"
+  runtime_version                                = "8.0"
+  maximum_instance_count                         = 1
+  https_only                                     = true
+  webdeploy_publish_basic_authentication_enabled = false
+
+  site_config {
+    minimum_tls_version = "1.2"
+  }
+
+  tags = azurerm_resource_group.monitoring_v2.tags
+}
+
+resource "azurerm_user_assigned_identity" "deployer" {
+  name                = "id-la-monitoring-v2-deploy-${random_string.suffix.result}"
+  resource_group_name = azurerm_resource_group.monitoring_v2.name
+  location            = azurerm_resource_group.monitoring_v2.location
+
+  tags = azurerm_resource_group.monitoring_v2.tags
+}
+
+resource "azurerm_federated_identity_credential" "github" {
+  name                      = "github-monitoring-v2"
+  user_assigned_identity_id = azurerm_user_assigned_identity.deployer.id
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = "https://token.actions.githubusercontent.com"
+  subject                   = "repo:rockclimber147@98131303/LearningAssistant@1485161563:environment:monitoring-v2"
+}
+
+resource "azurerm_role_assignment" "deployer" {
+  scope                = azurerm_function_app_flex_consumption.monitoring_v2.id
+  role_definition_name = "Website Contributor"
+  principal_id         = azurerm_user_assigned_identity.deployer.principal_id
+  principal_type       = "ServicePrincipal"
+}
