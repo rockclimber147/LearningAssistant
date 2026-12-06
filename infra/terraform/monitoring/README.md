@@ -90,6 +90,6 @@ After you review and apply the Terraform plan, set these **variables** in the Gi
 Two independent workflows deploy the site and Functions API:
 
 - **Deploy monitoring site** runs on changes under `monitoring\site\`. It generates `auth-config.json` from the environment variables, runs Angular tests, builds the SPA, and uploads the static output.
-- **Deploy monitoring Functions** runs on changes under `monitoring\azurefunctions\`. It tests and deploys the Python functions using GitHub OIDC. The Entra federated credential is bound to the `monitoring` GitHub environment; no publishing profile or deployment password is used.
+- **Deploy monitoring Functions** runs on changes under `monitoring\azurefunctions\`. It tests and deploys the Python functions using GitHub OIDC. The Entra federated credential is bound to this repository's immutable GitHub owner/repository IDs and the `monitoring` environment; no publishing profile or deployment password is used.
 
 The first sign-in may ask you to consent to the read-only API scope. The Functions identity can read subscription resource metadata, but it does not receive access to resource secrets or permission to change resources.

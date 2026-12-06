@@ -115,7 +115,7 @@ resource "azurerm_federated_identity_credential" "function_deployer" {
   user_assigned_identity_id = azurerm_user_assigned_identity.function_deployer.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:rockclimber147/LearningAssistant:environment:monitoring"
+  subject                   = "repo:rockclimber147@98131303/LearningAssistant@1485161563:environment:monitoring"
 }
 
 resource "azurerm_role_assignment" "monitoring_reader" {
