@@ -6,6 +6,10 @@ This configuration creates only the Azure resources Terraform needs to store its
 - A Standard locally redundant StorageV2 account with anonymous blob access, shared-key authentication, and local-user access disabled; OAuth is preferred.
 - A `Storage Blob Data Contributor` role assignment for the Azure CLI user running Terraform.
 
+## Configuration files
+
+The `.tf` files in this directory are one Terraform root module and continue to use the existing `bootstrap.terraform.tfstate` backend key. Provider/version settings, naming, the resource group, storage account, and role assignment are kept in separate files for readability; the resource addresses and state are unchanged.
+
 The storage account name is globally unique and is generated during the first apply. The account has `prevent_destroy` enabled to guard against accidental deletion. This bootstrap disables AzureRM storage data-plane checks because the account intentionally disallows shared-key authentication. The AzureRM Blob backend uses Microsoft Entra ID through the Azure CLI session. Terraform state can contain sensitive values, so it must remain out of Git.
 
 ## Prerequisites

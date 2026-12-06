@@ -13,6 +13,10 @@ This Terraform root is separate from `bootstrap` and stores its state at the `ap
 - A dedicated Standard LRS storage account with separate 5 GB Azure Files shares for Markdown documents and trash.
 - Read-write storage definitions attached to the Container Apps environment and mounted into the backend.
 
+## Configuration files
+
+The `.tf` files in this directory are one Terraform root module and continue to use the existing `application.terraform.tfstate` backend key. They are organized by concern: provider and version settings, resource naming, the resource group, registry, identities, Key Vault, role assignments, observability, storage, and Container Apps. This is a file-organization change only; it does not introduce child modules or move resources to a different state.
+
 The Azure Files mount uses a storage account key because this is the currently supported AzureRM Terraform configuration. This is a separate account from the Terraform state account. The storage account has a public network endpoint so the default Container Apps environment can reach its SMB file shares; access still requires the account key, and anonymous blob access is disabled. Restricting the endpoint to a private network would require additional VNet and private-endpoint configuration.
 
 The key is not written to Git, but Terraform state contains sensitive values and must stay in the private remote backend. Do not grant broad access to the state container.
