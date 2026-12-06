@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AuthService, AuthenticationStatus } from './auth/auth.service';
@@ -8,7 +9,7 @@ describe('App', () => {
   let authStatus: WritableSignal<AuthenticationStatus>;
   let authError: WritableSignal<string | null>;
   let resources: AzureResource[];
-  let apiError: Error | null;
+  let apiError: unknown;
   let signIn: () => Promise<void>;
 
   beforeEach(async () => {
@@ -88,6 +89,20 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Access denied');
+  });
+
+  it('shows HTTP status codes for API failures', async () => {
+    authStatus.set('signedIn');
+    apiError = new HttpErrorResponse({ status: 404, statusText: 'Not Found' });
+
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Monitoring API returned HTTP 404 Not Found.',
+    );
   });
 
   it('switches to the resources view when selected', async () => {

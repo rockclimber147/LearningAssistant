@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -95,10 +96,20 @@ export class App {
         return;
       }
 
-      this.apiError.set(
-        error instanceof Error ? error.message : 'The monitoring API request failed.',
-      );
+      this.apiError.set(getApiErrorMessage(error));
       this.apiStatus.set('error');
     }
   }
+}
+
+function getApiErrorMessage(error: unknown): string {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) {
+      return 'Could not reach the monitoring API. Check the network or CORS configuration.';
+    }
+
+    return `Monitoring API returned HTTP ${error.status}${error.statusText ? ` ${error.statusText}` : ''}.`;
+  }
+
+  return error instanceof Error ? error.message : 'The monitoring API request failed.';
 }
