@@ -33,3 +33,8 @@ monitoring/azurefunctions/tests/__pycache__/
 monitoring/function-smoke-test/bin/
 monitoring/function-smoke-test/obj/
 monitoring/function-smoke-test/publish/
+
+# Monitoring v2 .NET build output
+monitoring_v2/azurefunctions/bin/
+monitoring_v2/azurefunctions/obj/
+monitoring_v2/azurefunctions/publish/

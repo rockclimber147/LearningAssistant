@@ -1,4 +1,4 @@
-name: Deploy function smoke test
+name: Deploy monitoring v2 health endpoint
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Publish function
-        run: dotnet publish monitoring/function-smoke-test/FunctionSmokeTest.csproj --configuration Release --output monitoring/function-smoke-test/publish
+        run: dotnet publish monitoring_v2/azurefunctions/MonitoringV2.csproj --configuration Release --output monitoring_v2/azurefunctions/publish
 
       - name: Validate deployment settings
         env:
@@ -51,4 +51,4 @@ jobs:
         uses: Azure/functions-action@v1
         with:
           app-name: ${{ vars.FUNCTION_SMOKE_APP_NAME }}
-          package: monitoring/function-smoke-test/publish
+          package: monitoring_v2/azurefunctions/publish

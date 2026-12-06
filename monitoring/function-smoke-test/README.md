@@ -25,7 +25,7 @@ Create a GitHub Actions environment named `function-smoke-test` and add these va
 | `FUNCTION_SMOKE_TENANT_ID` | `tenant_id` |
 | `FUNCTION_SMOKE_SUBSCRIPTION_ID` | `subscription_id` |
 
-The user-assigned identity and federated credential are scoped to this environment and the Function App's `Website Contributor` role. Run **Deploy function smoke test** from the repository's Actions tab. The workflow publishes the project with .NET 8, then uses GitHub OIDC and `Azure/functions-action@v1` to deploy the published package.
+The user-assigned identity and federated credential are scoped to this environment and the Function App's `Website Contributor` role. The baseline project in this folder produced the initial successful `ping` test. The GitHub environment and Function App are now reused by the monitoring v2 project; see [monitoring v2](../../monitoring_v2/README.md) for its deployment workflow.
 
 After deployment, call the `ping_url` Terraform output. A successful response is HTTP 200 with body `pong`. Also check the Function App's Functions list or deployment logs to verify that Azure indexed the `ping` function.
 
