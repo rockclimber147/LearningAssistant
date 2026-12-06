@@ -166,3 +166,16 @@
 * **Story 6.1:** Image/Diagram extraction and multimodal RAG.
 * **Story 6.2:** Agentic web search (DuckDuckGo integration).
 * **Story 6.3:** Live file-watcher for local background syncing.
+
+## Epic 7: Azure Monitoring Dashboard
+
+*Goal: Provide a lightweight, single-user dashboard for checking Azure resource inventory without exposing Azure credentials or write operations in the browser.*
+
+* **Story 7.1: Authenticated Read-Only Azure Monitoring**
+  * **As the** sole user, **I want** to sign in to a monitoring dashboard and view my Azure resources, **so that** I can monitor my subscription from one place.
+  * **Acceptance Criteria:**
+    * The Angular site authenticates the user through the selected Microsoft Entra tenant.
+    * The Functions API rejects unauthenticated requests and accepts access only from the registered SPA and designated user.
+    * The API lists subscription resources using its managed identity with read-only Azure access.
+    * GitHub Actions deploys the site and API without storing Azure publishing credentials.
+  * **Delivered:** Added Terraform for the Entra applications, Easy Auth-protected Functions API, managed identities, subscription-scoped Reader access, and GitHub OIDC deployment. The SPA supports sign-in and displays the read-only resource inventory. Terraform has been planned and validated, but infrastructure apply and live deployment remain pending.

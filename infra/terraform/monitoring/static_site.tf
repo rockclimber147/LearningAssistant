@@ -8,4 +8,11 @@ resource "azurerm_static_web_app" "monitoring_site" {
   preview_environments_enabled = false
 
   tags = azurerm_resource_group.monitoring.tags
+
+  lifecycle {
+    ignore_changes = [
+      repository_branch,
+      repository_url,
+    ]
+  }
 }

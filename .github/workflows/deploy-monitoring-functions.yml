@@ -1,0 +1,72 @@
+name: Deploy monitoring Functions
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "monitoring/azurefunctions/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitoring-functions-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: monitoring
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: monitoring/azurefunctions
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: monitoring/azurefunctions/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run Functions tests
+        run: python -m unittest discover -s tests
+
+      - name: Validate deployment configuration
+        env:
+          MONITORING_FUNCTION_DEPLOY_CLIENT_ID: ${{ vars.MONITORING_FUNCTION_DEPLOY_CLIENT_ID }}
+          MONITORING_TENANT_ID: ${{ vars.MONITORING_TENANT_ID }}
+          MONITORING_SUBSCRIPTION_ID: ${{ vars.MONITORING_SUBSCRIPTION_ID }}
+          MONITORING_FUNCTION_APP_NAME: ${{ vars.MONITORING_FUNCTION_APP_NAME }}
+        run: |
+          set -euo pipefail
+          for name in MONITORING_FUNCTION_DEPLOY_CLIENT_ID MONITORING_TENANT_ID MONITORING_SUBSCRIPTION_ID MONITORING_FUNCTION_APP_NAME; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Set the monitoring environment variable $name."
+              exit 1
+            fi
+          done
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.MONITORING_FUNCTION_DEPLOY_CLIENT_ID }}
+          tenant-id: ${{ vars.MONITORING_TENANT_ID }}
+          subscription-id: ${{ vars.MONITORING_SUBSCRIPTION_ID }}
+
+      - name: Deploy Functions
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ vars.MONITORING_FUNCTION_APP_NAME }}
+          package: monitoring/azurefunctions
+          remote-build: true

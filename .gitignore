@@ -22,3 +22,9 @@ __files__
 *.tfplan
 *.tfvars
 *.auto.tfvars
+
+# Monitoring Azure Functions
+monitoring/azurefunctions/.venv/
+monitoring/azurefunctions/__pycache__/
+monitoring/azurefunctions/services/__pycache__/
+monitoring/azurefunctions/tests/__pycache__/

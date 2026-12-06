@@ -89,10 +89,46 @@
 
 .header-status {
   gap: 8px;
-  margin-left: auto;
   color: #aeb4be;
   font-size: 11px;
   white-space: nowrap;
+}
+
+.header-user,
+.account-actions {
+  display: flex;
+  align-items: center;
+}
+
+.header-user {
+  gap: 14px;
+  margin-left: auto;
+}
+
+.account-actions {
+  gap: 9px;
+  color: #aeb4be;
+  font-size: 11px;
+}
+
+.account-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signout-button {
+  padding: 5px 8px;
+  border: 1px solid #454b55;
+  border-radius: 4px;
+  background: #2b2f36;
+  color: #d7dce4;
+  font-size: 11px;
+}
+
+.signout-button:hover {
+  background: #363b44;
 }
 
 .status-dot,
@@ -102,6 +138,85 @@
   flex: 0 0 7px;
   border-radius: 50%;
   background: #d7a65a;
+}
+
+.status-dot.connected {
+  background: #68b98a;
+}
+
+.status-dot.status-error {
+  background: #df7474;
+}
+
+.resource-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(71 111 166 / 18%), transparent 48%),
+    #1d1f24;
+  color: #e1e4e9;
+}
+
+.auth-card {
+  display: flex;
+  width: min(100%, 420px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 32px;
+  border: 1px solid #383d46;
+  border-radius: 9px;
+  background: #25282e;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 24%);
+}
+
+.auth-card h1 {
+  margin: 0;
+  color: #f0f2f5;
+  font-size: 24px;
+}
+
+.auth-card p {
+  margin: 0;
+  color: #aeb4be;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-card .auth-error {
+  color: #ff9a9a;
+}
+
+.auth-card .auth-footnote {
+  color: #858d99;
+  font-size: 11px;
+}
+
+.auth-primary {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #6997d3;
+  border-radius: 4px;
+  background: #35639d;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-primary:hover {
+  background: #4074b5;
+}
+
+.resources-view-panel {
+  margin-top: 20px;
 }
 
 .workspace-layout {
@@ -644,7 +759,7 @@ td {
   }
 
   .brand,
-  .header-status {
+  .header-user {
     min-height: 46px;
   }
 
@@ -664,8 +779,22 @@ td {
     padding: 0 10px;
   }
 
-  .header-status {
-    margin-left: auto;
+  .header-user {
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .account-actions {
+    gap: 5px;
+    font-size: 10px;
+  }
+
+  .account-name {
+    max-width: 90px;
+  }
+
+  .signout-button {
+    padding: 5px 6px;
     font-size: 10px;
   }
 

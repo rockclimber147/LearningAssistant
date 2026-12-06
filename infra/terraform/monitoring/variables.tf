@@ -20,3 +20,13 @@ variable "static_web_app_name_prefix" {
     error_message = "The prefix must contain 2 to 30 lowercase letters, numbers, or hyphens."
   }
 }
+
+variable "entra_tenant_id" {
+  description = "Microsoft Entra tenant ID for the personal Azure directory."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-fA-F-]{36}$", var.entra_tenant_id))
+    error_message = "The Entra tenant ID must be a GUID."
+  }
+}

@@ -1,3 +1,50 @@
+@if (authStatus() === 'initializing') {
+  <main class="auth-page" aria-live="polite">
+    <section class="auth-card">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <h1>Checking your sign-in</h1>
+      <p>Connecting securely to Microsoft Entra ID.</p>
+    </section>
+  </main>
+} @else if (authStatus() === 'unconfigured') {
+  <main class="auth-page">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <h1 id="auth-title">Sign-in is not configured</h1>
+      <p>
+        The monitoring site needs its Entra application and Functions API settings before sign-in
+        is available.
+      </p>
+    </section>
+  </main>
+} @else if (authStatus() === 'error') {
+  <main class="auth-page">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <h1 id="auth-title">Unable to start secure sign-in</h1>
+      <p class="auth-error" role="alert">{{ authError() }}</p>
+      <button class="auth-primary" type="button" (click)="retryAuthentication()">
+        Try again
+      </button>
+    </section>
+  </main>
+} @else if (authStatus() === 'signedOut') {
+  <main class="auth-page">
+    <section class="auth-card" aria-labelledby="auth-title">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <span class="eyebrow">LEARNINGASSISTANT / AZURE</span>
+      <h1 id="auth-title">Monitoring dashboard</h1>
+      <p>Sign in with your personal Microsoft account to view your Azure resources.</p>
+      @if (authError()) {
+        <p class="auth-error" role="alert">{{ authError() }}</p>
+      }
+      <button class="auth-primary" type="button" (click)="signIn()">
+        Sign in with Microsoft
+      </button>
+      <p class="auth-footnote">Azure resource data is only requested after sign-in.</p>
+    </section>
+  </main>
+} @else {
 <div class="application-shell">
   <header class="application-header">
     <a class="brand" href="/" aria-label="LearningAssistant monitoring home">
@@ -37,9 +84,27 @@
       </button>
     </nav>
 
-    <div class="header-status" role="status" aria-live="polite">
-      <span class="status-dot" aria-hidden="true"></span>
-      <span>API not connected</span>
+      <div class="header-user">
+        <div class="header-status" role="status" aria-live="polite">
+        <span
+          class="status-dot"
+          [class.connected]="apiStatus() === 'connected'"
+          [class.status-error]="apiStatus() === 'error'"
+          aria-hidden="true"
+        ></span>
+        <span>
+          @switch (apiStatus()) {
+            @case ('loading') { Loading Azure data }
+            @case ('connected') { API connected }
+            @case ('error') { API error }
+            @default { API disconnected }
+          }
+        </span>
+        </div>
+        <div class="account-actions">
+          <span class="account-name">{{ account()?.username ?? 'Signed in' }}</span>
+          <button class="signout-button" type="button" (click)="signOut()">Sign out</button>
+        </div>
     </div>
   </header>
 
@@ -88,8 +153,9 @@
         <button
           class="refresh-button"
           type="button"
-          disabled
-          title="Refresh will be available when the API is connected."
+          [disabled]="apiStatus() === 'loading'"
+          [title]="apiStatus() === 'loading' ? 'Azure data is loading.' : 'Refresh Azure data.'"
+          (click)="refresh()"
         >
           <span aria-hidden="true">↻</span>
           Refresh
@@ -113,12 +179,30 @@
           <section class="connection-notice" role="status" aria-live="polite">
             <span class="notice-icon" aria-hidden="true">i</span>
             <div class="notice-copy">
-              <strong>Monitoring preview</strong>
-              <p>Connect the Azure Functions API to load live resource, health, and cost data.</p>
+              <strong>
+                @switch (apiStatus()) {
+                  @case ('loading') { Loading subscription resources }
+                  @case ('connected') { Connected to the monitoring API }
+                  @case ('error') { Could not load subscription resources }
+                  @default { Monitoring API is disconnected }
+                }
+              </strong>
+              <p>
+                @if (apiError()) {
+                  {{ apiError() }}
+                } @else {
+                  Resource inventory is read-only and loaded from your selected Azure subscription.
+                }
+              </p>
             </div>
             <span class="notice-state">
-              <span class="status-dot" aria-hidden="true"></span>
-              Not connected
+              <span
+                class="status-dot"
+                [class.connected]="apiStatus() === 'connected'"
+                [class.status-error]="apiStatus() === 'error'"
+                aria-hidden="true"
+              ></span>
+              {{ apiStatus() === 'connected' ? 'Connected' : apiStatus() }}
             </span>
           </section>
 
@@ -128,16 +212,16 @@
                 <h2>Resources</h2>
                 <span class="summary-icon" aria-hidden="true">R</span>
               </div>
-              <p class="summary-value">—</p>
-              <p class="summary-note">Waiting for resource inventory</p>
+              <p class="summary-value">{{ resourceCount() }}</p>
+              <p class="summary-note">Resources in this subscription</p>
             </article>
             <article class="summary-card">
               <div class="summary-card-heading">
                 <h2>Container Apps</h2>
                 <span class="summary-icon" aria-hidden="true">CA</span>
               </div>
-              <p class="summary-value">—</p>
-              <p class="summary-note">Waiting for status data</p>
+              <p class="summary-value">{{ containerAppCount() }}</p>
+              <p class="summary-note">Container Apps in this subscription</p>
             </article>
             <article class="summary-card">
               <div class="summary-card-heading">
@@ -145,15 +229,17 @@
                 <span class="summary-icon" aria-hidden="true">$</span>
               </div>
               <p class="summary-value">—</p>
-              <p class="summary-note">Cost data is not connected</p>
+              <p class="summary-note">Cost reporting is not enabled</p>
             </article>
             <article class="summary-card">
               <div class="summary-card-heading">
                 <h2>Platform health</h2>
                 <span class="summary-icon" aria-hidden="true">H</span>
               </div>
-              <p class="summary-value summary-value-pending">Pending</p>
-              <p class="summary-note">Waiting for health checks</p>
+              <p class="summary-value summary-value-pending">
+                {{ apiStatus() === 'connected' ? 'Healthy' : 'Pending' }}
+              </p>
+              <p class="summary-note">Monitoring API status</p>
             </article>
           </div>
 
@@ -177,15 +263,37 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td colspan="4">
-                        <div class="empty-state">
-                          <span class="empty-state-mark" aria-hidden="true">—</span>
-                          <strong>No resources loaded</strong>
-                          <p>Resource inventory will appear here after the API is connected.</p>
-                        </div>
-                      </td>
-                    </tr>
+                    @for (resource of resources(); track resource.id) {
+                      <tr>
+                        <td>{{ resource.name }}</td>
+                        <td>{{ resource.type }}</td>
+                        <td>
+                          <span class="resource-state">
+                            <span class="status-dot connected" aria-hidden="true"></span>
+                            Available
+                          </span>
+                        </td>
+                        <td>{{ resource.location ?? '—' }}</td>
+                      </tr>
+                    } @empty {
+                      <tr>
+                        <td colspan="4">
+                          <div class="empty-state">
+                            <span class="empty-state-mark" aria-hidden="true">—</span>
+                            <strong>
+                              {{ apiStatus() === 'loading' ? 'Loading resources' : 'No resources found' }}
+                            </strong>
+                            <p>
+                              @if (apiError()) {
+                                {{ apiError() }}
+                              } @else {
+                                Resources in the selected subscription will appear here.
+                              }
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                    }
                   </tbody>
                 </table>
               </div>
@@ -216,13 +324,45 @@
               <p>Browse and manage resources in your Azure subscription.</p>
             </div>
           </div>
-          <div class="placeholder-panel">
-            <span class="placeholder-mark" aria-hidden="true">R</span>
-            <h2>Resource inventory is waiting</h2>
-            <p>
-              Connect the Azure Functions API to load resources and add safe management actions.
-            </p>
-            <span class="coming-soon-badge">PLACEHOLDER</span>
+          <div class="panel inventory-panel resources-view-panel">
+            <header class="panel-header">
+              <div>
+                <h2>Subscription resources</h2>
+                <p>Read-only inventory loaded from Azure Resource Manager.</p>
+              </div>
+              <span class="panel-count">{{ resourceCount() }}</span>
+            </header>
+            <div class="table-scroll">
+              <table aria-label="Subscription resources">
+                <thead>
+                  <tr>
+                    <th scope="col">RESOURCE</th>
+                    <th scope="col">TYPE</th>
+                    <th scope="col">LOCATION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (resource of resources(); track resource.id) {
+                    <tr>
+                      <td>{{ resource.name }}</td>
+                      <td>{{ resource.type }}</td>
+                      <td>{{ resource.location ?? '—' }}</td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="3">
+                        <div class="empty-state">
+                          <strong>
+                            {{ apiStatus() === 'loading' ? 'Loading resources' : 'No resources found' }}
+                          </strong>
+                          <p>{{ apiError() ?? 'No resources were returned for this subscription.' }}</p>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       } @else {
@@ -248,10 +388,11 @@
   <footer class="status-bar">
     <div class="status-bar-left">
       <span class="status-dot" aria-hidden="true"></span>
-      <span>Preview mode</span>
+      <span>Authenticated</span>
       <span class="status-separator" aria-hidden="true">|</span>
-      <span>Azure Functions API: not connected</span>
+      <span>Azure Functions API: {{ apiStatus() }}</span>
     </div>
     <span class="status-bar-right">LearningAssistant Monitoring</span>
   </footer>
 </div>
+}
