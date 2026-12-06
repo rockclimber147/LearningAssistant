@@ -44,7 +44,7 @@ Terraform provisions the hosting resource but does not publish the Angular build
 
 ## Deploy the Angular site
 
-The `.github/workflows/deploy-monitoring-site.yml` workflow runs on pushes to `main` that change `monitoring\site\`, or can be started manually. It tests and builds the Angular app, then uploads `monitoring\site\dist\monitoring-site` to Azure Static Web Apps.
+The `.github/workflows/deploy-monitoring-site.yml` workflow runs on pushes to `main` that change `monitoring\site\`, or can be started manually. It tests and builds the Angular app, then uploads `monitoring\site\dist\monitoring-site\browser` to Azure Static Web Apps.
 
 Before the first deployment, add the deployment token as a secret in the GitHub `monitoring` environment:
 
