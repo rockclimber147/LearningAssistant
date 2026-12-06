@@ -104,7 +104,7 @@
             <div class="breadcrumbs">
               <span>Monitoring</span>
               <span aria-hidden="true">/</span>
-              <strong>Azure resources</strong>
+              <strong>System architecture</strong>
             </div>
             <button
               class="refresh-button"
@@ -119,9 +119,9 @@
           <section class="dashboard-view">
             <div class="page-heading">
               <div>
-                <span class="eyebrow">SUBSCRIPTION OVERVIEW</span>
-                <h1>Azure resource map</h1>
-                <p>Explore explicit dependencies between resources visible to the monitoring identity.</p>
+                <span class="eyebrow">SYSTEM OVERVIEW</span>
+                <h1>System architecture</h1>
+                <p>Trace application requests, document storage, and monitoring API access.</p>
               </div>
               <div class="last-updated">
                 <span>LAST UPDATED</span>
@@ -133,41 +133,51 @@
               <p class="resource-error" role="alert">{{ errorMessage() }}</p>
             }
 
-            <div class="summary-grid">
-              <article class="summary-card">
-                <div class="summary-card-heading">
-                  <h2>Total resources</h2>
-                  <span class="summary-icon" aria-hidden="true">ALL</span>
-                </div>
-                <p class="summary-value">{{ resourceCount() }}</p>
-                <p class="summary-note">Visible in this subscription</p>
-              </article>
-              <article class="summary-card">
-                <div class="summary-card-heading">
-                  <h2>Resource types</h2>
-                  <span class="summary-icon" aria-hidden="true">TYP</span>
-                </div>
-                <p class="summary-value">{{ resourceTypeCount() }}</p>
-                <p class="summary-note">Distinct Azure resource types</p>
-              </article>
-              <article class="summary-card">
-                <div class="summary-card-heading">
-                  <h2>Locations</h2>
-                  <span class="summary-icon" aria-hidden="true">LOC</span>
-                </div>
-                <p class="summary-value">{{ locationCount() }}</p>
-                <p class="summary-note">Distinct deployment locations</p>
-              </article>
-            </div>
+            @if (resourceView() !== 'architecture') {
+              <div class="summary-grid">
+                <article class="summary-card">
+                  <div class="summary-card-heading">
+                    <h2>Total resources</h2>
+                    <span class="summary-icon" aria-hidden="true">ALL</span>
+                  </div>
+                  <p class="summary-value">{{ resourceCount() }}</p>
+                  <p class="summary-note">Visible in this subscription</p>
+                </article>
+                <article class="summary-card">
+                  <div class="summary-card-heading">
+                    <h2>Resource types</h2>
+                    <span class="summary-icon" aria-hidden="true">TYP</span>
+                  </div>
+                  <p class="summary-value">{{ resourceTypeCount() }}</p>
+                  <p class="summary-note">Distinct Azure resource types</p>
+                </article>
+                <article class="summary-card">
+                  <div class="summary-card-heading">
+                    <h2>Locations</h2>
+                    <span class="summary-icon" aria-hidden="true">LOC</span>
+                  </div>
+                  <p class="summary-value">{{ locationCount() }}</p>
+                  <p class="summary-note">Distinct deployment locations</p>
+                </article>
+              </div>
+            }
 
             <div class="resource-view-switch" role="group" aria-label="Resource view">
+              <button
+                type="button"
+                [class.active]="resourceView() === 'architecture'"
+                [attr.aria-pressed]="resourceView() === 'architecture'"
+                (click)="setResourceView('architecture')"
+              >
+                Application flows
+              </button>
               <button
                 type="button"
                 [class.active]="resourceView() === 'graph'"
                 [attr.aria-pressed]="resourceView() === 'graph'"
                 (click)="setResourceView('graph')"
               >
-                Relationship graph
+                Azure resource graph
               </button>
               <button
                 type="button"
@@ -179,11 +189,22 @@
               </button>
             </div>
 
-            @if (resourceView() === 'graph') {
+            @if (resourceView() === 'architecture') {
+              <section class="panel resources-view-panel" aria-labelledby="application-flow-title">
+                <header class="panel-header">
+                  <div>
+                    <h2 id="application-flow-title">Application and data flows</h2>
+                    <p>Connections defined by application code and deployment configuration</p>
+                  </div>
+                  <span class="panel-count">{{ applicationFlowGraph.edges.length }} flows</span>
+                </header>
+                <app-resource-graph [graph]="applicationFlowGraph" />
+              </section>
+            } @else if (resourceView() === 'graph') {
               <section class="panel resources-view-panel" aria-labelledby="resource-graph-title">
                 <header class="panel-header">
                   <div>
-                    <h2 id="resource-graph-title">Resource relationships</h2>
+                    <h2 id="resource-graph-title">Azure resource relationships</h2>
                     <p>Links are based on explicit ARM resource references</p>
                   </div>
                   <span class="panel-count">{{ graphEdgeCount() }} relationships</span>

@@ -17,12 +17,12 @@
     <p class="graph-error" role="alert">{{ graphLoadError() }}</p>
   } @else if (graph.edges.length === 0) {
     <p class="graph-note">
-      No explicit relationships were found. All discovered resources are still shown.
+      No relationships were found. All nodes are still shown.
     </p>
   } @else {
     <p class="graph-note">
-      Showing {{ graph.edges.length }} explicit relationship{{ graph.edges.length === 1 ? '' : 's' }}.
-      Disconnected resources remain visible.
+      Showing {{ graph.edges.length }} relationship{{ graph.edges.length === 1 ? '' : 's' }}.
+      Disconnected nodes remain visible.
     </p>
   }
   @if (selectedResource(); as resource) {

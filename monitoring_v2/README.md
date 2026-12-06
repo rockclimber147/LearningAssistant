@@ -34,7 +34,7 @@ Create or update the GitHub Actions environment named `monitoring-v2` with:
 
 The deployment token is sensitive. Retrieve it locally with `terraform -chdir=infra/terraform/monitoring_v2 output -raw static_site_deploy_token` and add it directly as the GitHub environment secret; do not commit or share it.
 
-The GitHub workflow **Deploy monitoring v2 static site** builds and tests the Angular site, writes public runtime authentication configuration, and deploys it to the Static Web App. The frontend displays a relationship graph, inventory table, and health status after sign-in and can refresh the data.
+The GitHub workflow **Deploy monitoring v2 static site** builds and tests the Angular site, writes public runtime authentication configuration, and deploys it to the Static Web App. The frontend displays an **Application flows** diagram (a curated view of the Learning Assistant frontend/backend and docs/trash shares, plus the monitoring site, Function API, and Azure Resource Manager), an Azure resource-reference graph, and an inventory table. Application flows are documented from the app code and Terraform configuration; the Azure resource graph only shows direct ARM references. All views require sign-in and can be refreshed.
 
 ## Deploy the API
 

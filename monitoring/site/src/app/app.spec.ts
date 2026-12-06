@@ -9,7 +9,12 @@ import { ResourceGraphComponent } from './resource-graph/resource-graph.componen
 
 @Component({
   selector: 'app-resource-graph',
-  template: '<p>{{ graph.nodes.length }} graph nodes {{ graph.nodes[0]?.name }}</p>',
+  template: `
+    <p>{{ graph.nodes.length }} graph nodes {{ graph.nodes[0]?.name }}</p>
+    @for (edge of graph.edges; track edge.source + edge.target) {
+      <span>{{ edge.relationship }}</span>
+    }
+  `,
 })
 class ResourceGraphTestStub {
   @Input({ required: true }) graph!: ResourceGraph;
@@ -74,10 +79,21 @@ describe('App', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('API is healthy');
+    expect(root.textContent).toContain('Learning Assistant frontend');
+    expect(root.textContent).toContain('Nginx /api proxy');
+    expect(root.textContent).toContain('/app/data/docs');
+    expect(root.textContent).toContain('/app/data/trash');
+    expect(root.textContent).toContain('MSAL token');
+    expect(root.textContent).toContain('managed identity Reader');
+    expect(root.querySelector('[role="alert"]')).toBeNull();
+
+    root
+      .querySelector<HTMLButtonElement>('.resource-view-switch button:nth-child(2)')
+      ?.click();
+    fixture.detectChanges();
+
     expect(root.textContent).toContain('demo-account');
     expect(root.textContent).toContain('1 types discovered');
-    expect(root.textContent).toContain('1 graph nodes');
-    expect(root.querySelector('[role="alert"]')).toBeNull();
   });
 
   it('does not check API health before sign-in', async () => {

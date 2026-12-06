@@ -14,11 +14,12 @@ import type {
   ResourceSummary,
 } from './api/monitoring-api.service';
 import { AuthService } from './auth/auth.service';
+import { APPLICATION_FLOW_GRAPH } from './data/application-flow-graph';
 import { ResourceGraphComponent } from './resource-graph/resource-graph.component';
 
 type HealthStatus = 'checking' | 'healthy' | 'unavailable';
 type ResourceStatus = 'loading' | 'loaded' | 'unavailable';
-type ResourceView = 'graph' | 'inventory';
+type ResourceView = 'architecture' | 'graph' | 'inventory';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +42,8 @@ export class App {
   protected readonly resourceError = signal<string | null>(null);
   protected readonly resources = signal<ResourceSummary[]>([]);
   protected readonly resourceGraph = signal<ResourceGraph | null>(null);
-  protected readonly resourceView = signal<ResourceView>('graph');
+  protected readonly applicationFlowGraph = APPLICATION_FLOW_GRAPH;
+  protected readonly resourceView = signal<ResourceView>('architecture');
   protected readonly graphEdgeCount = computed(
     () => this.resourceGraph()?.edges.length ?? 0,
   );
