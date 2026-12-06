@@ -58,7 +58,8 @@ resource "azurerm_function_app_flex_consumption" "monitoring_api" {
   webdeploy_publish_basic_authentication_enabled = false
 
   app_settings = {
-    "AZURE_SUBSCRIPTION_ID" = data.azurerm_client_config.current.subscription_id
+    "AZURE_SUBSCRIPTION_ID"                 = data.azurerm_client_config.current.subscription_id
+    "APPLICATIONINSIGHTS_CONNECTION_STRING" = azurerm_application_insights.monitoring_api.connection_string
   }
 
   site_config {
