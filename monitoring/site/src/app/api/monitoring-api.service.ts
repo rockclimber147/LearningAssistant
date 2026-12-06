@@ -14,6 +14,17 @@ export interface ResourceSummary {
   location: string | null;
 }
 
+export interface ResourceGraph {
+  nodes: ResourceSummary[];
+  edges: ResourceGraphEdge[];
+}
+
+export interface ResourceGraphEdge {
+  source: string;
+  target: string;
+  relationship: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MonitoringApiService {
   constructor(
@@ -37,6 +48,16 @@ export class MonitoringApiService {
     }
 
     return response.resources;
+  }
+
+  async getResourceGraph(): Promise<ResourceGraph> {
+    const response = await this.request<unknown>('/resource-graph');
+
+    if (!isResourceGraphResponse(response)) {
+      throw new Error('The monitoring API returned an invalid resource graph response.');
+    }
+
+    return response;
   }
 
   private async request<T>(path: string): Promise<T> {
@@ -70,6 +91,37 @@ function isResourceSummary(value: unknown): value is ResourceSummary {
     typeof value['type'] === 'string' &&
     value['type'].length > 0 &&
     (value['location'] === null || typeof value['location'] === 'string')
+  );
+}
+
+function isResourceGraphResponse(value: unknown): value is ResourceGraph {
+  if (
+    !isRecord(value) ||
+    !Array.isArray(value['nodes']) ||
+    !value['nodes'].every(isResourceSummary) ||
+    !Array.isArray(value['edges']) ||
+    !value['edges'].every(isResourceGraphEdge)
+  ) {
+    return false;
+  }
+
+  const nodeIds = new Set(value['nodes'].map((node) => node.id.toLowerCase()));
+  return value['edges'].every(
+    (edge) =>
+      nodeIds.has(edge.source.toLowerCase()) &&
+      nodeIds.has(edge.target.toLowerCase()),
+  );
+}
+
+function isResourceGraphEdge(value: unknown): value is ResourceGraphEdge {
+  return (
+    isRecord(value) &&
+    typeof value['source'] === 'string' &&
+    value['source'].length > 0 &&
+    typeof value['target'] === 'string' &&
+    value['target'].length > 0 &&
+    typeof value['relationship'] === 'string' &&
+    value['relationship'].length > 0
   );
 }
 

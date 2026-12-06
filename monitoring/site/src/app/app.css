@@ -277,6 +277,37 @@
   margin-top: 20px;
 }
 
+.resource-view-switch {
+  display: flex;
+  width: fit-content;
+  gap: 3px;
+  margin-top: 18px;
+  padding: 3px;
+  border: 1px solid #363b44;
+  border-radius: 5px;
+  background: #202329;
+}
+
+.resource-view-switch button {
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #aeb4be;
+  font: inherit;
+  font-size: 10px;
+}
+
+.resource-view-switch button:hover {
+  color: #e1e4e9;
+}
+
+.resource-view-switch button.active {
+  border-color: #3d424b;
+  background: #2b2f36;
+  color: #e1e4e9;
+}
+
 .workspace-layout {
   display: flex;
   min-height: 0;

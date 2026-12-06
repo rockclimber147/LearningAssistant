@@ -92,6 +92,90 @@ describe('MonitoringApiService', () => {
 
     await expect(inventoryRequest).rejects.toThrow('invalid resources response');
   });
+
+  it('loads the authenticated resource graph', async () => {
+    const graphRequest = service.getResourceGraph();
+    const graph = await waitForRequest(
+      httpTesting,
+      'https://monitor.example.test/api/resource-graph',
+    );
+    expect(graph.request.headers.get('Authorization')).toBe('Bearer test-access-token');
+    graph.flush({
+      nodes: [
+        {
+          id: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
+          name: 'demo',
+          type: 'Example/accounts',
+          location: 'centralus',
+        },
+        {
+          id: '/subscriptions/example/resourceGroups/demo/providers/Example/plans/demo',
+          name: 'demo-plan',
+          type: 'Example/plans',
+          location: 'centralus',
+        },
+      ],
+      edges: [
+        {
+          source: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
+          target: '/subscriptions/example/resourceGroups/demo/providers/Example/plans/demo',
+          relationship: 'hosted by',
+        },
+      ],
+    });
+
+    await expect(graphRequest).resolves.toEqual({
+      nodes: [
+        {
+          id: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
+          name: 'demo',
+          type: 'Example/accounts',
+          location: 'centralus',
+        },
+        {
+          id: '/subscriptions/example/resourceGroups/demo/providers/Example/plans/demo',
+          name: 'demo-plan',
+          type: 'Example/plans',
+          location: 'centralus',
+        },
+      ],
+      edges: [
+        {
+          source: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
+          target: '/subscriptions/example/resourceGroups/demo/providers/Example/plans/demo',
+          relationship: 'hosted by',
+        },
+      ],
+    });
+  });
+
+  it('rejects resource graph edges without relationship labels', async () => {
+    const graphRequest = service.getResourceGraph();
+    const graph = await waitForRequest(
+      httpTesting,
+      'https://monitor.example.test/api/resource-graph',
+    );
+    graph.flush({
+      nodes: [],
+      edges: [{ source: 'source', target: 'target' }],
+    });
+
+    await expect(graphRequest).rejects.toThrow('invalid resource graph response');
+  });
+
+  it('rejects resource graph edges that reference missing nodes', async () => {
+    const graphRequest = service.getResourceGraph();
+    const graph = await waitForRequest(
+      httpTesting,
+      'https://monitor.example.test/api/resource-graph',
+    );
+    graph.flush({
+      nodes: [],
+      edges: [{ source: 'source', target: 'missing', relationship: 'references' }],
+    });
+
+    await expect(graphRequest).rejects.toThrow('invalid resource graph response');
+  });
 });
 
 async function waitForRequest(

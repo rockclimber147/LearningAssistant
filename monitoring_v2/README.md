@@ -4,7 +4,7 @@ The replacement backend is being built independently from `monitoring/azurefunct
 
 ## Health, authentication, and resource inventory
 
-`GET /api/health` returns `{"status":"ok"}`, `GET /api/ping` is a smoke check, and authenticated `GET /api/resources` returns resource IDs, names, types, and locations. Function triggers use anonymous authorization because Function App Easy Auth is the outer security boundary; unauthenticated requests to the app return HTTP 401.
+`GET /api/health` returns `{"status":"ok"}`, `GET /api/ping` is a smoke check, and authenticated `GET /api/resources` returns resource IDs, names, types, and locations. `GET /api/resource-graph` returns those safe resource summaries as graph nodes plus edges only when an ARM property, `ManagedBy` value, or user-assigned identity explicitly references another resource in the inventory. Resource properties and configuration are not returned. Function triggers use anonymous authorization because Function App Easy Auth is the outer security boundary; unauthenticated requests to the app return HTTP 401.
 
 The .NET 8 isolated-worker Function App, Entra app registrations, and Free-tier Static Web App are managed in `infra/terraform/monitoring_v2`, in `rg-learningassistant-monitoring-v2`. Terraform state uses the existing state storage account and the separate key `monitoring-v2.terraform.tfstate`. The frontend uses MSAL to sign in and request a delegated API token. Easy Auth restricts access to the configured tenant, SPA, and the Entra user who runs Terraform. A dedicated user-assigned identity, separate from the GitHub deployer identity, receives the subscription-level Reader role and is used only for ARM inventory queries. It grants no write access.
 
@@ -34,7 +34,7 @@ Create or update the GitHub Actions environment named `monitoring-v2` with:
 
 The deployment token is sensitive. Retrieve it locally with `terraform -chdir=infra/terraform/monitoring_v2 output -raw static_site_deploy_token` and add it directly as the GitHub environment secret; do not commit or share it.
 
-The GitHub workflow **Deploy monitoring v2 static site** builds and tests the Angular site, writes public runtime authentication configuration, and deploys it to the Static Web App. The frontend displays an inventory and health status after sign-in and can refresh the data.
+The GitHub workflow **Deploy monitoring v2 static site** builds and tests the Angular site, writes public runtime authentication configuration, and deploys it to the Static Web App. The frontend displays a relationship graph, inventory table, and health status after sign-in and can refresh the data.
 
 ## Deploy the API
 

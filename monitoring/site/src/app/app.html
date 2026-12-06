@@ -120,8 +120,8 @@
             <div class="page-heading">
               <div>
                 <span class="eyebrow">SUBSCRIPTION OVERVIEW</span>
-                <h1>Azure resources</h1>
-                <p>Read-only inventory of resources visible to the monitoring identity.</p>
+                <h1>Azure resource map</h1>
+                <p>Explore explicit dependencies between resources visible to the monitoring identity.</p>
               </div>
               <div class="last-updated">
                 <span>LAST UPDATED</span>
@@ -160,58 +160,105 @@
               </article>
             </div>
 
-            <section class="panel resources-view-panel" aria-labelledby="resources-title">
-              <header class="panel-header">
-                <div>
-                  <h2 id="resources-title">Resource inventory</h2>
-                  <p>Resource metadata from Azure Resource Manager</p>
-                </div>
-                <span class="panel-count">{{ resourceCount() }} resources</span>
-              </header>
+            <div class="resource-view-switch" role="group" aria-label="Resource view">
+              <button
+                type="button"
+                [class.active]="resourceView() === 'graph'"
+                [attr.aria-pressed]="resourceView() === 'graph'"
+                (click)="setResourceView('graph')"
+              >
+                Relationship graph
+              </button>
+              <button
+                type="button"
+                [class.active]="resourceView() === 'inventory'"
+                [attr.aria-pressed]="resourceView() === 'inventory'"
+                (click)="setResourceView('inventory')"
+              >
+                Inventory table
+              </button>
+            </div>
 
-              @if (resourceError()) {
-                <div class="empty-state" role="alert">
-                  <span class="empty-state-mark" aria-hidden="true">!</span>
-                  <strong>Could not load Azure resources</strong>
-                  <p>{{ resourceError() }}</p>
-                </div>
-              } @else if (resourceStatus() === 'loading') {
-                <div class="empty-state" role="status" aria-live="polite">
-                  <span class="empty-state-mark" aria-hidden="true">…</span>
-                  <strong>Loading resource inventory</strong>
-                  <p>Querying Azure Resource Manager with the monitoring identity.</p>
-                </div>
-              } @else if (resources().length === 0) {
-                <div class="empty-state">
-                  <span class="empty-state-mark" aria-hidden="true">—</span>
-                  <strong>No resources found</strong>
-                  <p>The monitoring identity did not find any resources in this subscription.</p>
-                </div>
-              } @else {
-                <div class="table-scroll">
-                  <table class="resource-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">NAME</th>
-                        <th scope="col">TYPE</th>
-                        <th scope="col">LOCATION</th>
-                        <th scope="col">RESOURCE ID</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (resource of resources(); track resource.id) {
+            @if (resourceView() === 'graph') {
+              <section class="panel resources-view-panel" aria-labelledby="resource-graph-title">
+                <header class="panel-header">
+                  <div>
+                    <h2 id="resource-graph-title">Resource relationships</h2>
+                    <p>Links are based on explicit ARM resource references</p>
+                  </div>
+                  <span class="panel-count">{{ graphEdgeCount() }} relationships</span>
+                </header>
+
+                @if (resourceError()) {
+                  <div class="empty-state" role="alert">
+                    <span class="empty-state-mark" aria-hidden="true">!</span>
+                    <strong>Could not load the resource graph</strong>
+                    <p>{{ resourceError() }}</p>
+                  </div>
+                } @else if (resourceStatus() === 'loading') {
+                  <div class="empty-state" role="status" aria-live="polite">
+                    <span class="empty-state-mark" aria-hidden="true">…</span>
+                    <strong>Loading resource relationships</strong>
+                    <p>Querying Azure Resource Manager with the monitoring identity.</p>
+                  </div>
+                } @else if (resourceGraph(); as graph) {
+                  <app-resource-graph [graph]="graph" />
+                }
+              </section>
+            } @else {
+              <section class="panel resources-view-panel" aria-labelledby="resources-title">
+                <header class="panel-header">
+                  <div>
+                    <h2 id="resources-title">Resource inventory</h2>
+                    <p>Resource metadata from Azure Resource Manager</p>
+                  </div>
+                  <span class="panel-count">{{ resourceCount() }} resources</span>
+                </header>
+
+                @if (resourceError()) {
+                  <div class="empty-state" role="alert">
+                    <span class="empty-state-mark" aria-hidden="true">!</span>
+                    <strong>Could not load Azure resources</strong>
+                    <p>{{ resourceError() }}</p>
+                  </div>
+                } @else if (resourceStatus() === 'loading') {
+                  <div class="empty-state" role="status" aria-live="polite">
+                    <span class="empty-state-mark" aria-hidden="true">…</span>
+                    <strong>Loading resource inventory</strong>
+                    <p>Querying Azure Resource Manager with the monitoring identity.</p>
+                  </div>
+                } @else if (resources().length === 0) {
+                  <div class="empty-state">
+                    <span class="empty-state-mark" aria-hidden="true">—</span>
+                    <strong>No resources found</strong>
+                    <p>The monitoring identity did not find any resources in this subscription.</p>
+                  </div>
+                } @else {
+                  <div class="table-scroll">
+                    <table class="resource-table">
+                      <thead>
                         <tr>
-                          <td class="resource-name">{{ resource.name }}</td>
-                          <td>{{ resource.type }}</td>
-                          <td>{{ resource.location ?? 'Global / not specified' }}</td>
-                          <td class="resource-id">{{ resource.id }}</td>
+                          <th scope="col">NAME</th>
+                          <th scope="col">TYPE</th>
+                          <th scope="col">LOCATION</th>
+                          <th scope="col">RESOURCE ID</th>
                         </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-            </section>
+                      </thead>
+                      <tbody>
+                        @for (resource of resources(); track resource.id) {
+                          <tr>
+                            <td class="resource-name">{{ resource.name }}</td>
+                            <td>{{ resource.type }}</td>
+                            <td>{{ resource.location ?? 'Global / not specified' }}</td>
+                            <td class="resource-id">{{ resource.id }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+            }
           </section>
         </main>
       </div>

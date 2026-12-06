@@ -9,14 +9,20 @@ import {
 import {
   MonitoringApiService,
 } from './api/monitoring-api.service';
-import type { ResourceSummary } from './api/monitoring-api.service';
+import type {
+  ResourceGraph,
+  ResourceSummary,
+} from './api/monitoring-api.service';
 import { AuthService } from './auth/auth.service';
+import { ResourceGraphComponent } from './resource-graph/resource-graph.component';
 
 type HealthStatus = 'checking' | 'healthy' | 'unavailable';
 type ResourceStatus = 'loading' | 'loaded' | 'unavailable';
+type ResourceView = 'graph' | 'inventory';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ResourceGraphComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -34,6 +40,11 @@ export class App {
   protected readonly resourceStatus = signal<ResourceStatus>('loading');
   protected readonly resourceError = signal<string | null>(null);
   protected readonly resources = signal<ResourceSummary[]>([]);
+  protected readonly resourceGraph = signal<ResourceGraph | null>(null);
+  protected readonly resourceView = signal<ResourceView>('graph');
+  protected readonly graphEdgeCount = computed(
+    () => this.resourceGraph()?.edges.length ?? 0,
+  );
   protected readonly resourceCount = computed(() => this.resources().length);
   protected readonly resourceTypeCount = computed(
     () => new Set(this.resources().map((resource) => resource.type)).size,
@@ -60,6 +71,10 @@ export class App {
 
   protected async signOut(): Promise<void> {
     await this.auth.signOut();
+  }
+
+  protected setResourceView(view: ResourceView): void {
+    this.resourceView.set(view);
   }
 
   protected async refreshDashboard(): Promise<void> {
@@ -93,7 +108,9 @@ export class App {
     this.resourceError.set(null);
 
     try {
-      this.resources.set(await this.monitoringApi.listResources());
+      const graph = await this.monitoringApi.getResourceGraph();
+      this.resourceGraph.set(graph);
+      this.resources.set(graph.nodes);
       this.resourceStatus.set('loaded');
       this.lastUpdated.set(new Date().toLocaleTimeString());
     } catch (error) {
@@ -118,11 +135,11 @@ function getHealthErrorMessage(error: unknown): string {
 function getResourceErrorMessage(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) {
-      return 'Could not reach the resource inventory API. Check the network and CORS configuration.';
+      return 'Could not reach the resource graph API. Check the network and CORS configuration.';
     }
 
-    return `Resource inventory returned HTTP ${error.status}${error.statusText ? ` ${error.statusText}` : ''}.`;
+    return `Resource graph returned HTTP ${error.status}${error.statusText ? ` ${error.statusText}` : ''}.`;
   }
 
-  return error instanceof Error ? error.message : 'The Azure resource inventory could not be loaded.';
+  return error instanceof Error ? error.message : 'The Azure resource graph could not be loaded.';
 }

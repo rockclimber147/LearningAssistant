@@ -1,20 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { vi } from 'vitest';
 import { MonitoringApiService } from './api/monitoring-api.service';
-import type { ResourceSummary } from './api/monitoring-api.service';
+import type { ResourceGraph } from './api/monitoring-api.service';
 import { AuthService } from './auth/auth.service';
 import { App } from './app';
+import { ResourceGraphComponent } from './resource-graph/resource-graph.component';
+
+@Component({
+  selector: 'app-resource-graph',
+  template: '<p>{{ graph.nodes.length }} graph nodes {{ graph.nodes[0]?.name }}</p>',
+})
+class ResourceGraphTestStub {
+  @Input({ required: true }) graph!: ResourceGraph;
+}
 
 describe('App', () => {
   let checkHealth: () => Promise<void>;
-  let listResources: () => Promise<ResourceSummary[]>;
+  let getResourceGraph: () => Promise<ResourceGraph>;
   let authStatus: ReturnType<typeof signal<'signedIn' | 'signedOut'>>;
   let signIn: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     checkHealth = async () => {};
-    listResources = async () => [];
+    getResourceGraph = async () => ({ nodes: [], edges: [] });
     authStatus = signal<'signedIn' | 'signedOut'>('signedIn');
     signIn = vi.fn();
 
@@ -25,7 +34,7 @@ describe('App', () => {
           provide: MonitoringApiService,
           useValue: {
             checkHealth: () => checkHealth(),
-            listResources: () => listResources(),
+            getResourceGraph: () => getResourceGraph(),
           },
         },
         {
@@ -39,18 +48,26 @@ describe('App', () => {
           },
         },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(App, {
+        remove: { imports: [ResourceGraphComponent] },
+        add: { imports: [ResourceGraphTestStub] },
+      })
+      .compileComponents();
   });
 
   it('checks API health on startup and displays success', async () => {
-    listResources = async () => [
-      {
-        id: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
-        name: 'demo-account',
-        type: 'Example/accounts',
-        location: 'centralus',
-      },
-    ];
+    getResourceGraph = async () => ({
+      nodes: [
+        {
+          id: '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo',
+          name: 'demo-account',
+          type: 'Example/accounts',
+          location: 'centralus',
+        },
+      ],
+      edges: [],
+    });
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -59,6 +76,7 @@ describe('App', () => {
     expect(root.textContent).toContain('API is healthy');
     expect(root.textContent).toContain('demo-account');
     expect(root.textContent).toContain('1 types discovered');
+    expect(root.textContent).toContain('1 graph nodes');
     expect(root.querySelector('[role="alert"]')).toBeNull();
   });
 
