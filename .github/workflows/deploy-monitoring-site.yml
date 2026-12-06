@@ -1,4 +1,4 @@
-name: Deploy monitoring site
+name: Deploy monitoring v2 static site
 
 on:
   push:
@@ -6,19 +6,20 @@ on:
       - main
     paths:
       - "monitoring/site/**"
+      - ".github/workflows/deploy-monitoring-site.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: monitoring-site-deployment
+  group: monitoring-v2-site-deployment
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: monitoring
+    environment: monitoring-v2
     defaults:
       run:
         working-directory: monitoring/site
@@ -36,13 +37,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Write public Entra configuration
+      - name: Write public monitoring configuration
         env:
-          MONITORING_TENANT_ID: ${{ vars.MONITORING_TENANT_ID }}
-          MONITORING_SPA_CLIENT_ID: ${{ vars.MONITORING_SPA_CLIENT_ID }}
-          MONITORING_API_SCOPE: ${{ vars.MONITORING_API_SCOPE }}
-          MONITORING_API_BASE_URL: ${{ vars.MONITORING_API_BASE_URL }}
-        run: node scripts/write-auth-config.mjs
+          MONITORING_API_BASE_URL: ${{ vars.MONITORING_V2_API_BASE_URL }}
+        run: node scripts/write-monitoring-config.mjs
 
       - name: Run tests
         run: npm test -- --watch=false
@@ -53,7 +51,7 @@ jobs:
       - name: Deploy to Azure Static Web Apps
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          azure_static_web_apps_api_token: ${{ secrets.MONITORING_V2_STATIC_WEB_APPS_API_TOKEN }}
           action: upload
           app_location: monitoring/site/dist/monitoring-site/browser
           api_location: ""

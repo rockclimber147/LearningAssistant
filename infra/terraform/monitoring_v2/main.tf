@@ -16,6 +16,18 @@ resource "azurerm_resource_group" "monitoring_v2" {
   }
 }
 
+resource "azurerm_static_web_app" "monitoring_v2" {
+  name                = "la-monitoring-v2-site-${random_string.suffix.result}"
+  resource_group_name = azurerm_resource_group.monitoring_v2.name
+  location            = azurerm_resource_group.monitoring_v2.location
+  sku_tier            = "Free"
+  sku_size            = "Free"
+
+  preview_environments_enabled = false
+
+  tags = azurerm_resource_group.monitoring_v2.tags
+}
+
 resource "azurerm_storage_account" "functions" {
   name                     = "lamonv2${random_string.suffix.result}"
   resource_group_name      = azurerm_resource_group.monitoring_v2.name
@@ -65,6 +77,14 @@ resource "azurerm_function_app_flex_consumption" "monitoring_v2" {
 
   site_config {
     minimum_tls_version = "1.2"
+
+    cors {
+      allowed_origins = [
+        "https://${azurerm_static_web_app.monitoring_v2.default_host_name}",
+        "http://localhost:4200",
+      ]
+      support_credentials = false
+    }
   }
 
   tags = azurerm_resource_group.monitoring_v2.tags

@@ -38,3 +38,6 @@ monitoring/function-smoke-test/publish/
 monitoring_v2/azurefunctions/bin/
 monitoring_v2/azurefunctions/obj/
 monitoring_v2/azurefunctions/publish/
+
+# Monitoring site runtime configuration
+monitoring/site/public/monitoring-config.json

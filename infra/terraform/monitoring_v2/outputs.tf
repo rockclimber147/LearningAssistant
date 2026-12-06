@@ -8,9 +8,30 @@ output "health_url" {
   value       = "https://${azurerm_function_app_flex_consumption.monitoring_v2.default_hostname}/api/health"
 }
 
+output "api_base_url" {
+  description = "Set this as the MONITORING_V2_API_BASE_URL GitHub environment variable."
+  value       = "https://${azurerm_function_app_flex_consumption.monitoring_v2.default_hostname}/api"
+}
+
 output "ping_url" {
   description = "Anonymous smoke-test endpoint URL."
   value       = "https://${azurerm_function_app_flex_consumption.monitoring_v2.default_hostname}/api/ping"
+}
+
+output "static_site_name" {
+  description = "Name of the Free-tier monitoring v2 Static Web App."
+  value       = azurerm_static_web_app.monitoring_v2.name
+}
+
+output "static_site_url" {
+  description = "Public HTTPS URL for the monitoring v2 frontend."
+  value       = "https://${azurerm_static_web_app.monitoring_v2.default_host_name}"
+}
+
+output "static_site_deploy_token" {
+  description = "Set this as the MONITORING_V2_STATIC_WEB_APPS_API_TOKEN GitHub environment secret."
+  value       = azurerm_static_web_app.monitoring_v2.api_key
+  sensitive   = true
 }
 
 output "deploy_client_id" {

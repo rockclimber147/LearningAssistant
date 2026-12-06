@@ -215,6 +215,64 @@
   background: #4074b5;
 }
 
+.health-card {
+  align-items: stretch;
+}
+
+.health-card .brand-mark {
+  align-self: flex-start;
+}
+
+.health-status {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #62523a;
+  border-radius: 5px;
+  background: #332e25;
+  color: #e6c48c;
+  font-size: 12px;
+}
+
+.health-status-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #d7a65a;
+}
+
+.health-status-ok {
+  border-color: #375640;
+  background: #25352a;
+  color: #b6dfc3;
+}
+
+.health-status-ok .health-status-dot {
+  background: #68b98a;
+}
+
+.health-status-error {
+  border-color: #633d3d;
+  background: #392727;
+  color: #f0b0b0;
+}
+
+.health-status-error .health-status-dot {
+  background: #df7474;
+}
+
+.health-last-checked {
+  color: #858d99;
+  font-size: 11px;
+}
+
+.health-card .auth-primary {
+  margin-top: 2px;
+}
+
 .resources-view-panel {
   margin-top: 20px;
 }
