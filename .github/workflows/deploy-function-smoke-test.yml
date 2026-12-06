@@ -1,0 +1,54 @@
+name: Deploy function smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: function-smoke-test
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish function
+        run: dotnet publish monitoring/function-smoke-test/FunctionSmokeTest.csproj --configuration Release --output monitoring/function-smoke-test/publish
+
+      - name: Validate deployment settings
+        env:
+          AZURE_CLIENT_ID: ${{ vars.FUNCTION_SMOKE_DEPLOY_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.FUNCTION_SMOKE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.FUNCTION_SMOKE_SUBSCRIPTION_ID }}
+          FUNCTION_APP_NAME: ${{ vars.FUNCTION_SMOKE_APP_NAME }}
+        run: |
+          for name in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID FUNCTION_APP_NAME; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub environment variable for ${name}."
+              exit 1
+            fi
+          done
+
+      - name: Sign in to Azure with GitHub OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.FUNCTION_SMOKE_DEPLOY_CLIENT_ID }}
+          tenant-id: ${{ vars.FUNCTION_SMOKE_TENANT_ID }}
+          subscription-id: ${{ vars.FUNCTION_SMOKE_SUBSCRIPTION_ID }}
+
+      - name: Deploy function package
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ vars.FUNCTION_SMOKE_APP_NAME }}
+          package: monitoring/function-smoke-test/publish

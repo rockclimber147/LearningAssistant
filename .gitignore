@@ -28,3 +28,8 @@ monitoring/azurefunctions/.venv/
 monitoring/azurefunctions/__pycache__/
 monitoring/azurefunctions/services/__pycache__/
 monitoring/azurefunctions/tests/__pycache__/
+
+# Function smoke-test .NET build output
+monitoring/function-smoke-test/bin/
+monitoring/function-smoke-test/obj/
+monitoring/function-smoke-test/publish/
