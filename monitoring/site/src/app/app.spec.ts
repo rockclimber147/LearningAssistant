@@ -1,12 +1,19 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { vi } from 'vitest';
 import { MonitoringApiService } from './api/monitoring-api.service';
+import { AuthService } from './auth/auth.service';
 import { App } from './app';
 
 describe('App', () => {
   let checkHealth: () => Promise<void>;
+  let authStatus: ReturnType<typeof signal<'signedIn' | 'signedOut'>>;
+  let signIn: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     checkHealth = async () => {};
+    authStatus = signal<'signedIn' | 'signedOut'>('signedIn');
+    signIn = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [App],
@@ -15,6 +22,16 @@ describe('App', () => {
           provide: MonitoringApiService,
           useValue: {
             checkHealth: () => checkHealth(),
+          },
+        },
+        {
+          provide: AuthService,
+          useValue: {
+            status: authStatus,
+            account: signal({ name: 'Monitoring User', username: 'user@example.test' }),
+            error: signal(null),
+            signIn,
+            signOut: vi.fn(),
           },
         },
       ],
@@ -29,6 +46,15 @@ describe('App', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.textContent).toContain('API is healthy');
     expect(root.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('does not check API health before sign-in', async () => {
+    authStatus.set('signedOut');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Sign in to Monitoring');
   });
 
   it('shows the health error and retries when requested', async () => {

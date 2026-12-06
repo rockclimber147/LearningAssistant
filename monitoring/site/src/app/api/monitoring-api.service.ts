@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 
 interface HealthResponse {
   status: 'ok';
@@ -8,54 +9,23 @@ interface HealthResponse {
 
 @Injectable({ providedIn: 'root' })
 export class MonitoringApiService {
-  private apiBaseUrlPromise: Promise<string> | null = null;
-
-  constructor(private readonly http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient,
+    private readonly auth: AuthService,
+  ) {}
 
   async checkHealth(): Promise<void> {
-    const apiBaseUrl = await this.getApiBaseUrl();
+    const accessToken = await this.auth.acquireAccessToken();
     const response = await firstValueFrom(
-      this.http.get<unknown>(`${apiBaseUrl}/health`, { cache: 'no-cache' }),
+      this.http.get<unknown>(`${this.auth.apiBaseUrl}/health`, {
+        cache: 'no-cache',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }),
     );
 
     if (!isHealthResponse(response)) {
       throw new Error('The monitoring API returned an invalid health response.');
     }
-  }
-
-  private getApiBaseUrl(): Promise<string> {
-    if (!this.apiBaseUrlPromise) {
-      this.apiBaseUrlPromise = this.readApiBaseUrl().catch((error: unknown) => {
-        this.apiBaseUrlPromise = null;
-        throw error;
-      });
-    }
-
-    return this.apiBaseUrlPromise;
-  }
-
-  private async readApiBaseUrl(): Promise<string> {
-    const config = await firstValueFrom(
-      this.http.get<unknown>('/monitoring-config.json', { cache: 'no-cache' }),
-    );
-
-    if (!isRecord(config) || typeof config['apiBaseUrl'] !== 'string') {
-      throw new Error('The monitoring API URL is not configured for this site.');
-    }
-
-    const apiBaseUrl = config['apiBaseUrl'];
-    const apiUrl = new URL(apiBaseUrl);
-    const apiPath = apiUrl.pathname.replace(/\/+$/, '');
-    if (
-      (apiUrl.protocol !== 'https:' && apiUrl.hostname !== 'localhost') ||
-      !apiPath.endsWith('/api') ||
-      apiUrl.search !== '' ||
-      apiUrl.hash !== ''
-    ) {
-      throw new Error('The monitoring API URL must be an HTTPS Azure Functions /api URL.');
-    }
-
-    return apiBaseUrl.replace(/\/+$/, '');
   }
 }
 

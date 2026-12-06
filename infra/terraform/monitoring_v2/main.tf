@@ -1,5 +1,7 @@
 data "azurerm_client_config" "current" {}
 
+data "azuread_client_config" "current" {}
+
 resource "random_string" "suffix" {
   length  = 8
   special = false
@@ -26,6 +28,10 @@ resource "azurerm_static_web_app" "monitoring_v2" {
   preview_environments_enabled = false
 
   tags = azurerm_resource_group.monitoring_v2.tags
+
+  lifecycle {
+    ignore_changes = [repository_url, repository_branch]
+  }
 }
 
 resource "azurerm_storage_account" "functions" {
@@ -84,6 +90,28 @@ resource "azurerm_function_app_flex_consumption" "monitoring_v2" {
         "http://localhost:4200",
       ]
       support_credentials = false
+    }
+  }
+
+  auth_settings_v2 {
+    auth_enabled           = true
+    require_authentication = true
+    require_https          = true
+    unauthenticated_action = "Return401"
+
+    active_directory_v2 {
+      client_id            = azuread_application.monitoring_api.client_id
+      tenant_auth_endpoint = "https://login.microsoftonline.com/${var.entra_tenant_id}/v2.0"
+      allowed_audiences = [
+        azuread_application.monitoring_api.client_id,
+        local.api_identifier_uri,
+      ]
+      allowed_applications = [azuread_application.monitoring_spa.client_id]
+      allowed_identities   = [data.azuread_client_config.current.object_id]
+    }
+
+    login {
+      token_store_enabled = false
     }
   }
 

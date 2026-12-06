@@ -173,7 +173,14 @@ function parseMonitoringAuthConfig(value: unknown): MonitoringAuthConfig | null 
   }
 
   const parsedUrl = new URL(apiBaseUrl);
-  if (parsedUrl.protocol !== 'https:' && parsedUrl.hostname !== 'localhost') {
+  const apiPath = parsedUrl.pathname.replace(/\/+$/, '');
+  if (
+    (parsedUrl.protocol !== 'https:' &&
+      !(parsedUrl.protocol === 'http:' && parsedUrl.hostname === 'localhost')) ||
+    !apiPath.endsWith('/api') ||
+    parsedUrl.search !== '' ||
+    parsedUrl.hash !== ''
+  ) {
     return null;
   }
 

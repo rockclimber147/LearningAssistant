@@ -6,6 +6,7 @@ import {
 import type { TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
+import { AuthService } from '../auth/auth.service';
 import { MonitoringApiService } from './monitoring-api.service';
 
 describe('MonitoringApiService', () => {
@@ -14,7 +15,18 @@ describe('MonitoringApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [MonitoringApiService, provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        MonitoringApiService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: AuthService,
+          useValue: {
+            apiBaseUrl: 'https://monitor.example.test/api',
+            acquireAccessToken: vi.fn().mockResolvedValue('test-access-token'),
+          },
+        },
+      ],
     });
     service = TestBed.inject(MonitoringApiService);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -22,14 +34,10 @@ describe('MonitoringApiService', () => {
 
   afterEach(() => httpTesting.verify());
 
-  it('loads the configured API health endpoint and requires an ok response', async () => {
+  it('sends an access token and requires an ok health response', async () => {
     const healthRequest = service.checkHealth();
-    const config = httpTesting.expectOne('/monitoring-config.json');
-    config.flush({ apiBaseUrl: 'https://monitor.example.test/api' });
-    await Promise.resolve();
-    await Promise.resolve();
-
     const health = await waitForRequest(httpTesting, 'https://monitor.example.test/api/health');
+    expect(health.request.headers.get('Authorization')).toBe('Bearer test-access-token');
     health.flush({ status: 'ok' });
 
     await expect(healthRequest).resolves.toBeUndefined();
@@ -37,9 +45,6 @@ describe('MonitoringApiService', () => {
 
   it('rejects a non-ok health payload', async () => {
     const healthRequest = service.checkHealth();
-    httpTesting.expectOne('/monitoring-config.json').flush({
-      apiBaseUrl: 'https://monitor.example.test/api',
-    });
     const health = await waitForRequest(
       httpTesting,
       'https://monitor.example.test/api/health',

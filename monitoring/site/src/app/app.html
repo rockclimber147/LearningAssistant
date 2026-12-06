@@ -1,40 +1,87 @@
 <main class="auth-page">
-  <section class="auth-card health-card" aria-labelledby="health-title">
-    <span class="brand-mark" aria-hidden="true">L</span>
-    <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
-    <h1 id="health-title">Monitoring API</h1>
-    <p>This page checks the health endpoint for the monitoring service.</p>
-
-    <div
-      class="health-status"
-      [class.health-status-ok]="healthStatus() === 'healthy'"
-      [class.health-status-error]="healthStatus() === 'unavailable'"
-      role="status"
-      aria-live="polite"
-    >
-      <span class="health-status-dot" aria-hidden="true"></span>
-      @switch (healthStatus()) {
-        @case ('checking') { Checking API health }
-        @case ('healthy') { API is healthy }
-        @case ('unavailable') { API is unavailable }
-      }
-    </div>
-
-    @if (errorMessage()) {
-      <p class="auth-error" role="alert">{{ errorMessage() }}</p>
+  @switch (authenticationStatus()) {
+    @case ('initializing') {
+      <section class="auth-card" aria-live="polite">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
+        <h1>Preparing secure sign-in</h1>
+        <p>Connecting to Microsoft Entra ID…</p>
+      </section>
     }
-
-    @if (lastChecked()) {
-      <p class="health-last-checked">Last checked {{ lastChecked() }}</p>
+    @case ('unconfigured') {
+      <section class="auth-card" aria-labelledby="auth-title">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
+        <h1 id="auth-title">Sign-in is not configured</h1>
+        <p>The deployment is missing its Microsoft Entra authentication settings.</p>
+      </section>
     }
+    @case ('error') {
+      <section class="auth-card" aria-labelledby="auth-title">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
+        <h1 id="auth-title">Sign-in could not be initialized</h1>
+        <p class="auth-error" role="alert">
+          {{ authenticationError() ?? 'Microsoft Entra sign-in is unavailable.' }}
+        </p>
+      </section>
+    }
+    @case ('signedOut') {
+      <section class="auth-card" aria-labelledby="auth-title">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
+        <h1 id="auth-title">Sign in to Monitoring</h1>
+        <p>Use your Microsoft account to access the secured monitoring API.</p>
+        @if (authenticationError()) {
+          <p class="auth-error" role="alert">{{ authenticationError() }}</p>
+        }
+        <button class="auth-primary" type="button" (click)="signIn()">
+          Sign in with Microsoft
+        </button>
+      </section>
+    }
+    @case ('signedIn') {
+      <section class="auth-card health-card" aria-labelledby="health-title">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="eyebrow">LEARNINGASSISTANT / MONITORING V2</span>
+        <h1 id="health-title">Monitoring API</h1>
+        <p>Signed in as {{ account()?.name ?? account()?.username }}.</p>
 
-    <button
-      class="auth-primary"
-      type="button"
-      [disabled]="healthStatus() === 'checking'"
-      (click)="checkHealth()"
-    >
-      {{ healthStatus() === 'checking' ? 'Checking…' : 'Check again' }}
-    </button>
-  </section>
+        <div
+          class="health-status"
+          [class.health-status-ok]="healthStatus() === 'healthy'"
+          [class.health-status-error]="healthStatus() === 'unavailable'"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="health-status-dot" aria-hidden="true"></span>
+          @switch (healthStatus()) {
+            @case ('checking') { Checking API health }
+            @case ('healthy') { API is healthy }
+            @case ('unavailable') { API is unavailable }
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <p class="auth-error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        @if (lastChecked()) {
+          <p class="health-last-checked">Last checked {{ lastChecked() }}</p>
+        }
+
+        <button
+          class="auth-primary"
+          type="button"
+          [disabled]="healthStatus() === 'checking'"
+          (click)="checkHealth()"
+        >
+          {{ healthStatus() === 'checking' ? 'Checking…' : 'Check again' }}
+        </button>
+        <button class="signout-button" type="button" (click)="signOut()">
+          Sign out
+        </button>
+      </section>
+    }
+  }
 </main>

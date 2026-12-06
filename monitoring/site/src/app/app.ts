@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MonitoringApiService } from './api/monitoring-api.service';
+import { AuthService } from './auth/auth.service';
 
 type HealthStatus = 'checking' | 'healthy' | 'unavailable';
 
@@ -11,15 +12,35 @@ type HealthStatus = 'checking' | 'healthy' | 'unavailable';
   templateUrl: './app.html',
 })
 export class App {
+  private readonly auth = inject(AuthService);
+  private readonly monitoringApi = inject(MonitoringApiService);
+
+  protected readonly authenticationStatus = this.auth.status;
+  protected readonly account = this.auth.account;
+  protected readonly authenticationError = this.auth.error;
   protected readonly healthStatus = signal<HealthStatus>('checking');
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly lastChecked = signal<string | null>(null);
 
-  constructor(private readonly monitoringApi: MonitoringApiService) {
-    void this.checkHealth();
+  constructor() {
+    if (this.auth.status() === 'signedIn') {
+      void this.checkHealth();
+    }
+  }
+
+  protected async signIn(): Promise<void> {
+    await this.auth.signIn();
+  }
+
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut();
   }
 
   protected async checkHealth(): Promise<void> {
+    if (this.auth.status() !== 'signedIn') {
+      return;
+    }
+
     this.healthStatus.set('checking');
     this.errorMessage.set(null);
 

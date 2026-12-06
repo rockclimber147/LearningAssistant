@@ -2,11 +2,19 @@
 
 The replacement backend is being built independently from `monitoring/azurefunctions` so the Python implementation remains available for comparison until the C# version is validated.
 
-## Health endpoint
+## Health endpoint and authentication
 
-The anonymous `GET /api/health` Azure Functions route returns HTTP 200 with `{"status":"ok"}`. The `/api` prefix is the Azure Functions default route prefix. The anonymous `/api/ping` route remains as a deployment smoke check.
+`GET /api/health` returns `{"status":"ok"}` and `GET /api/ping` remains a smoke check. Both Function triggers use anonymous authorization because Function App Easy Auth is the outer security boundary; unauthenticated requests to the app return HTTP 401.
 
-The .NET 8 isolated-worker Function App and Free-tier Static Web App are managed in `infra/terraform/monitoring_v2`, in `rg-learningassistant-monitoring-v2`. Terraform state uses the existing state storage account and the separate key `monitoring-v2.terraform.tfstate`. The frontend checks only the health endpoint; no Entra authentication, resource inventory, Application Insights, or Log Analytics is configured yet.
+The .NET 8 isolated-worker Function App, Entra app registrations, and Free-tier Static Web App are managed in `infra/terraform/monitoring_v2`, in `rg-learningassistant-monitoring-v2`. Terraform state uses the existing state storage account and the separate key `monitoring-v2.terraform.tfstate`. The frontend uses MSAL to sign in and request a delegated API token. Easy Auth restricts access to the configured tenant, SPA, and the Entra user who runs Terraform. This increment does not grant Azure Reader permissions or expose resource inventory.
+
+Set `TF_VAR_entra_tenant_id` to the personal Entra tenant ID before running Terraform. For PowerShell:
+
+```powershell
+$env:TF_VAR_entra_tenant_id = az account show --query tenantId --output tsv
+```
+
+Run Terraform from the intended Entra user account. Its object ID is used to restrict API access to that account. The first sign-in may ask you to consent to the monitoring API permission.
 
 ## Deploy the frontend
 
@@ -17,11 +25,14 @@ Create or update the GitHub Actions environment named `monitoring-v2` with:
 | GitHub setting | Value |
 | --- | --- |
 | Variable `MONITORING_V2_API_BASE_URL` | Terraform output `api_base_url` |
+| Variable `MONITORING_V2_TENANT_ID` | Terraform output `tenant_id` |
+| Variable `MONITORING_V2_SPA_CLIENT_ID` | Terraform output `spa_client_id` |
+| Variable `MONITORING_V2_API_SCOPE` | Terraform output `api_scope` |
 | Secret `MONITORING_V2_STATIC_WEB_APPS_API_TOKEN` | Terraform output `static_site_deploy_token` |
 
 The deployment token is sensitive. Retrieve it locally with `terraform -chdir=infra/terraform/monitoring_v2 output -raw static_site_deploy_token` and add it directly as the GitHub environment secret; do not commit or share it.
 
-The GitHub workflow **Deploy monitoring v2 static site** builds and tests the Angular site, writes runtime API configuration, and deploys it to the Static Web App. The frontend displays health status and can retry the check.
+The GitHub workflow **Deploy monitoring v2 static site** builds and tests the Angular site, writes public runtime authentication configuration, and deploys it to the Static Web App. The frontend displays health status after sign-in and can retry the check.
 
 ## Deploy the API
 
@@ -34,6 +45,6 @@ The **Deploy monitoring v2** workflow publishes the C# project and deploys it wi
 | `MONITORING_V2_TENANT_ID` | `tenant_id` |
 | `MONITORING_V2_SUBSCRIPTION_ID` | `subscription_id` |
 
-Verify the API at `https://<function-app-name>.azurewebsites.net/api/health`, then open the Static Web App URL from Terraform output and confirm its health indicator turns green.
+Verify that an unauthenticated request to `/api/health` receives HTTP 401. Then open the Static Web App, sign in, and confirm the health indicator turns green.
 
 To remove the v2 resources later, run `terraform destroy` from `infra/terraform/monitoring_v2` after reviewing the plan. This does not destroy the shared Terraform state storage account.
