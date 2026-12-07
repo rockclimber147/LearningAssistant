@@ -2,10 +2,10 @@ from fastapi import APIRouter, Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.api.auth import require_authenticated, router as auth_router
-from app.config import get_auth_settings, get_cors_origins
-from app.api.files import router as files_router
-from app.api.dependencies import require_same_origin
+from learningassistant_app.backend.app.api.auth import require_authenticated, router as auth_router
+from learningassistant_app.backend.app.config import get_auth_settings, get_cors_origins
+from learningassistant_app.backend.app.api.files import router as files_router
+from learningassistant_app.backend.app.api.dependencies import require_same_origin
 
 auth_settings = get_auth_settings()
 app = FastAPI()

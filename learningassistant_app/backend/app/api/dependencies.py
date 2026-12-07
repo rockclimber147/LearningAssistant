@@ -1,7 +1,7 @@
 from fastapi import HTTPException, Request, status
 
-from app.config import get_cors_origins
-from app.services.file_service import FileService
+from learningassistant_app.backend.app.config import get_cors_origins
+from learningassistant_app.backend.app.services.file_service import FileService
 
 
 def get_file_service() -> FileService:

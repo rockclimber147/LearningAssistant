@@ -3,8 +3,8 @@ from argon2.exceptions import InvalidHashError, VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
 
-from app.api.dependencies import require_same_origin
-from app.config import get_auth_settings
+from learningassistant_app.backend.app.api.dependencies import require_same_origin
+from learningassistant_app.backend.app.config import get_auth_settings
 
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])

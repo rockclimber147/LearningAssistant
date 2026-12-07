@@ -4,7 +4,7 @@ import shutil
 import uuid
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
-from app.models.files import FileNode
+from learningassistant_app.backend.app.models.files import FileNode
 
 
 DEFAULT_FRONTMATTER = """---

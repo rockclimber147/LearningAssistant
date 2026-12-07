@@ -67,7 +67,7 @@ After applying, Terraform outputs `frontend_url` for testing. The backend's ingr
 
 `.github/workflows/ci.yml` validates pull requests and pushes to `main`. `.github/workflows/deploy-production.yml` runs only after a successful CI workflow for a push to `main`; it builds and pushes both images tagged with the tested commit SHA, then updates the backend followed by the frontend. Pull request and manual CI runs do not deploy.
 
-Hovering over the LearningAssistant brand in the frontend shows `v<semantic-version>+<short-commit-SHA>`. The semantic version comes from `frontend/package.json`; bump it with `npm version patch --no-git-tag-version` or `npm version minor --no-git-tag-version` from the `frontend` directory. The deployment workflow supplies the tested commit SHA automatically.
+Hovering over the LearningAssistant brand in the frontend shows `v<semantic-version>+<short-commit-SHA>`. The semantic version comes from `learningassistant_app/frontend/package.json`; bump it with `npm version patch --no-git-tag-version` or `npm version minor --no-git-tag-version` from the `learningassistant_app/frontend` directory. The deployment workflow supplies the tested commit SHA automatically.
 
 The deployment uses GitHub OIDC through a dedicated user-assigned identity. Its federated credential uses this repository's immutable GitHub subject: `repo:rockclimber147@98131303/LearningAssistant@1485161563:environment:production`. It does not use a client secret, read Key Vault secrets, or access Terraform state. Deployments update Container App images only; the backend continues mounting the existing Azure Files shares, so deploying a new image does not replace the document or trash shares. Azure Files persistence is not a backup.
 

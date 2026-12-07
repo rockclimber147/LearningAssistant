@@ -65,12 +65,15 @@ jobs:
           frontend_image="$registry/learningassistant-frontend:$IMAGE_TAG"
 
           az acr login --name "$ACR_NAME"
-          docker build --pull -f backend/Dockerfile.production -t "$backend_image" backend
+          docker build --pull \
+            -f learningassistant_app/backend/Dockerfile.production \
+            -t "$backend_image" \
+            learningassistant_app/backend
           docker build --pull \
             --build-arg "LEARNING_ASSISTANT_COMMIT=$IMAGE_TAG" \
-            -f frontend/Dockerfile.production \
+            -f learningassistant_app/frontend/Dockerfile.production \
             -t "$frontend_image" \
-            frontend
+            learningassistant_app/frontend
           docker push "$backend_image"
           docker push "$frontend_image"
 

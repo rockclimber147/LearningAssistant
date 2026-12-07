@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.dependencies import get_file_service
-from app.models.files import (
+from learningassistant_app.backend.app.api.dependencies import get_file_service
+from learningassistant_app.backend.app.models.files import (
     FileContent,
     FileContentUpdate,
     FileCreate,
@@ -10,7 +10,7 @@ from app.models.files import (
     FileOperationResult,
     FileRename,
 )
-from app.services.file_service import FileService
+from learningassistant_app.backend.app.services.file_service import FileService
 
 
 router = APIRouter(prefix="/files", tags=["files"])

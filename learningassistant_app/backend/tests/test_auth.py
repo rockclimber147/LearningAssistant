@@ -5,7 +5,7 @@ from unittest.mock import patch
 from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
 
-from app.api.dependencies import get_file_service
+from learningassistant_app.backend.app.api.dependencies import get_file_service
 
 
 class FakeFileService:
@@ -29,7 +29,7 @@ class AuthFlowTests(unittest.TestCase):
         environment.start()
         cls.addClassCleanup(environment.stop)
 
-        from main import app
+        from learningassistant_app.backend.main import app
 
         app.dependency_overrides[get_file_service] = lambda: FakeFileService()
         cls.addClassCleanup(app.dependency_overrides.clear)

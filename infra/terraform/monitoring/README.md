@@ -34,7 +34,7 @@ The stack uses the existing private Azure Blob backend with its own `monitoring.
 
 ## Tear down the Azure monitoring deployment
 
-This Terraform root manages the monitoring resource group, Static Web App, Functions app and storage, Application Insights and Log Analytics, Entra app registrations and service principals, identities, and role assignments. Destroying it deletes the hosted site and Azure resources, but leaves the source code in `monitoring\site\` and this Terraform state backend intact.
+This legacy Terraform root manages the original monitoring resource group, Static Web App, Functions app and storage, Application Insights and Log Analytics, Entra app registrations and service principals, identities, and role assignments. Destroying it deletes those original Azure resources, but leaves the current site source in `monitoring_v2\site\` and this Terraform state backend intact.
 
 The backend is separate from the monitoring resources: it uses resource group `rg-learningassistant-tfstate`, storage account `latfstatetgotyw8e`, and state key `monitoring.terraform.tfstate`. Do not delete the backend resource group or storage account as part of this teardown; the state is needed to track this deployment and is outside this Terraform root's destroy plan.
 
@@ -77,7 +77,7 @@ The Function App was running on Flex Consumption with Python 3.11. The GitHub de
 
 Application Insights was linked to the expected Log Analytics workspace. `AppTraces` was not available in the portal's Logs experience, and KQL table/schema guidance was confusing. A Function App diagnostic setting was then added and verified through Azure's resource API with `FunctionAppLogs` enabled and the correct workspace destination. The portal table picker did not show the table; a query at that time returned no rows. The Function App Log Stream was more useful: it showed `hostState: Running`, successful CORS checks, and repeated `0 functions found (Custom)` / `0 functions loaded` messages during trigger synchronization.
 
-This narrows the failure to function metadata discovery, but does not identify its root cause. No Python import exception was present in the shared log excerpt. The local project was not tested with Azure Functions Core Tools because Core Tools and the `azure-functions` package were not installed in the local environment. A future investigation should start with `func start --verbose` locally, then compare its indexing result with the deployed Flex app before repeating deployments. The monitoring frontend source remains available under `monitoring\site\` for reuse.
+This narrows the failure to function metadata discovery, but does not identify its root cause. No Python import exception was present in the shared log excerpt. The local project was not tested with Azure Functions Core Tools because Core Tools and the `azure-functions` package were not installed in the local environment. A future investigation should start with `func start --verbose` locally, then compare its indexing result with the deployed Flex app before repeating deployments. The current monitoring frontend source is under `monitoring_v2\site\`.
 
 ## Initialize and review
 
@@ -115,45 +115,8 @@ terraform -chdir="infra\terraform\monitoring" output -raw site_url
 
 Terraform provisions the hosting resource but does not publish the Angular build. Until the site files are deployed, Azure displays its default placeholder page.
 
-## Deploy the Angular site
+## Current Monitoring v2 source and deployment
 
-The `.github/workflows/deploy-monitoring-site.yml` workflow runs on pushes to `main` that change `monitoring\site\`, or can be started manually. It tests and builds the Angular app, then uploads `monitoring\site\dist\monitoring-site\browser` to Azure Static Web Apps.
+The current Angular site and .NET Functions API are maintained under `monitoring_v2\site\` and `monitoring_v2\azurefunctions\`. This legacy Terraform root does not configure or deploy them. Use the [Monitoring v2 README](../../../monitoring_v2/README.md) and the **Deploy monitoring v2 static site** and **Deploy monitoring v2** workflows for current deployments. The original Python Functions workflow has been retired.
 
-Before the first deployment, add the deployment token as a secret in the GitHub `monitoring` environment:
-
-1. Retrieve the token in PowerShell. The token is sensitive; do not paste it into chat or commit it.
-
-   ```powershell
-   $siteName = terraform -chdir="infra\terraform\monitoring" output -raw static_web_app_name
-   az staticwebapp secrets list --name $siteName --resource-group rg-learningassistant-monitoring --query "properties.apiKey" --output tsv
-   ```
-
-2. In the repository's **Settings → Environments**, create or open the `monitoring` environment. Add the token as an environment secret named `AZURE_STATIC_WEB_APPS_API_TOKEN`.
-3. Run **Deploy monitoring site** from the **Actions** tab, or push a change under `monitoring\site\` to `main`.
-
-## Entra sign-in and Functions API
-
-The Angular app uses Microsoft Authentication Library (MSAL) to sign in and request the API's delegated `user_impersonation` scope. The Function App's built-in Authentication (Easy Auth) validates the access token before the function runs, returns `401` to unauthenticated callers, and limits access to the SPA registration and the Terraform user's Entra object ID. The SPA does not contain a Function key or client secret.
-
-The Function App's system-assigned managed identity has `Reader` at the selected subscription scope. The API uses that identity to list resources; no write operations are exposed. CORS is limited to the deployed Static Web App origin and `http://localhost:4200`.
-
-The Static Web App serves static files publicly. The Angular app shows its dashboard only after sign-in, and the Functions API independently enforces authentication and authorization. No Azure resource data or credentials are stored in the static site.
-
-After you review and apply the Terraform plan, set these **variables** in the GitHub `monitoring` environment. Values are public application identifiers/URLs, not secrets:
-
-| GitHub environment variable | Terraform output |
-| --- | --- |
-| `MONITORING_TENANT_ID` | `entra_tenant_id` |
-| `MONITORING_SUBSCRIPTION_ID` | Current Azure subscription ID from `az account show --query id --output tsv` |
-| `MONITORING_SPA_CLIENT_ID` | `entra_spa_client_id` |
-| `MONITORING_API_SCOPE` | `entra_api_scope` |
-| `MONITORING_API_BASE_URL` | `functions_api_url` |
-| `MONITORING_FUNCTION_APP_NAME` | `functions_app_name` |
-| `MONITORING_FUNCTION_DEPLOY_CLIENT_ID` | `functions_deploy_client_id` |
-
-Two independent workflows deploy the site and Functions API:
-
-- **Deploy monitoring site** runs on changes under `monitoring\site\`. It generates `auth-config.json` from the environment variables, runs Angular tests, builds the SPA, and uploads the static output.
-- **Deploy monitoring Functions** runs on changes under `monitoring\azurefunctions\`. It tests and deploys the Python functions using GitHub OIDC. The Entra federated credential is bound to this repository's immutable GitHub owner/repository IDs and the `monitoring` environment; no publishing profile or deployment password is used.
-
-The first sign-in may ask you to consent to the read-only API scope. The Functions identity can read subscription resource metadata, but it does not receive access to resource secrets or permission to change resources.
+This Terraform root is retained to manage or tear down the original monitoring resources. Its state backend is separate from the Monitoring v2 Terraform root; do not use this root to change or destroy Monitoring v2 resources.

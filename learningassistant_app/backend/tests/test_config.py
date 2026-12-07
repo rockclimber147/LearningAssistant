@@ -2,7 +2,7 @@ import unittest
 
 from argon2 import PasswordHasher
 
-from app.config import get_auth_settings, get_cors_origins
+from learningassistant_app.backend.app.config import get_auth_settings, get_cors_origins
 
 
 class CorsOriginsTests(unittest.TestCase):

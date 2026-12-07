@@ -1,7 +1,7 @@
 services:
   backend:
     build:
-      context: ./backend
+      context: ./learningassistant_app/backend
       dockerfile: Dockerfile.production
     expose:
       - "8000"
@@ -30,7 +30,7 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: ./learningassistant_app/frontend
       dockerfile: Dockerfile.production
       args:
         LEARNING_ASSISTANT_API_BASE_URL: /api

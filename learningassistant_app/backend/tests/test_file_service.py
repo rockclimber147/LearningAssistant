@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from app.services.file_service import DEFAULT_FRONTMATTER, FileService
+from learningassistant_app.backend.app.services.file_service import DEFAULT_FRONTMATTER, FileService
 
 
 class FileServiceTests(unittest.TestCase):

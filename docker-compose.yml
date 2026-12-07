@@ -1,11 +1,11 @@
 services:
   backend:
     build:
-      context: ./backend
+      context: ./learningassistant_app/backend
     ports:
       - "8000:8000"
     volumes:
-      - ./backend:/app
+      - ./learningassistant_app/backend:/app
       - /app/.venv
       - ./__files__:/app/__files__
     environment:
@@ -20,11 +20,11 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: ./learningassistant_app/frontend
     ports:
       - "4200:4200"
     volumes:
-      - ./frontend:/app
+      - ./learningassistant_app/frontend:/app
       - /app/node_modules # Prevents host OS node_modules from overwriting container's
     depends_on:
       - backend

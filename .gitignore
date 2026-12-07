@@ -1,12 +1,12 @@
 # Backend
-backend/.venv/
-backend/__pycache__/
+learningassistant_app/backend/.venv/
+learningassistant_app/backend/__pycache__/
 *.pyc
 
 # Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.angular/
+learningassistant_app/frontend/node_modules/
+learningassistant_app/frontend/dist/
+learningassistant_app/frontend/.angular/
 
 # Environment / OS
 .env
@@ -23,21 +23,10 @@ __files__
 *.tfvars
 *.auto.tfvars
 
-# Monitoring Azure Functions
-monitoring/azurefunctions/.venv/
-monitoring/azurefunctions/__pycache__/
-monitoring/azurefunctions/services/__pycache__/
-monitoring/azurefunctions/tests/__pycache__/
-
-# Function smoke-test .NET build output
-monitoring/function-smoke-test/bin/
-monitoring/function-smoke-test/obj/
-monitoring/function-smoke-test/publish/
-
 # Monitoring v2 .NET build output
 monitoring_v2/azurefunctions/bin/
 monitoring_v2/azurefunctions/obj/
 monitoring_v2/azurefunctions/publish/
 
 # Monitoring site runtime configuration
-monitoring/site/public/monitoring-config.json
+monitoring_v2/site/public/monitoring-config.json

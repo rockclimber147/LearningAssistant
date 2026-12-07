@@ -1,6 +1,6 @@
 # Monitoring v2
 
-The replacement backend is being built independently from `monitoring/azurefunctions` so the Python implementation remains available for comparison until the C# version is validated.
+The .NET 8 isolated-worker API and Angular monitoring site are maintained together under `monitoring_v2`: the API is in `azurefunctions/` and the site is in `site/`. The retired Python Functions implementation has been removed.
 
 ## Health, authentication, and resource inventory
 
