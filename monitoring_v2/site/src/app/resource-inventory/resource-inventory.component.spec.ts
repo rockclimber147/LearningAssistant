@@ -24,14 +24,19 @@ describe('ResourceInventoryComponent', () => {
     ) as NodeListOf<HTMLButtonElement>;
     const groupNames = Array.from(
       groupRows,
-      (row) => row.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      (row) => row.querySelector('th > span:first-child')?.textContent?.trim() ?? '',
+    );
+    const groupCounts = Array.from(
+      groupRows,
+      (row) => row.querySelector('.group-count')?.textContent?.trim() ?? '',
     );
     const resourceNames = Array.from(
       resourceButtons,
       (button) => button.textContent?.trim() ?? '',
     );
 
-    expect(groupNames).toEqual(['Alpha 2', 'Zeta 1']);
+    expect(groupNames).toEqual(['Alpha', 'Zeta']);
+    expect(groupCounts).toEqual(['2', '1']);
     expect(resourceNames).toEqual(['first', 'later', 'second']);
   });
 
