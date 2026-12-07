@@ -3,7 +3,12 @@ resource "azurerm_user_assigned_identity" "application_runtime" {
   location            = azurerm_resource_group.application.location
   resource_group_name = azurerm_resource_group.application.name
 
-  tags = azurerm_resource_group.application.tags
+  tags = merge(
+    azurerm_resource_group.application.tags,
+    {
+      description = "Shared runtime identity used by Container Apps to pull images and access Key Vault secrets."
+    },
+  )
 }
 
 resource "azurerm_user_assigned_identity" "github_deployment" {
@@ -11,7 +16,12 @@ resource "azurerm_user_assigned_identity" "github_deployment" {
   location            = azurerm_resource_group.application.location
   resource_group_name = azurerm_resource_group.application.name
 
-  tags = azurerm_resource_group.application.tags
+  tags = merge(
+    azurerm_resource_group.application.tags,
+    {
+      description = "GitHub Actions OIDC identity used to publish application images and update production Container Apps."
+    },
+  )
 }
 
 resource "azurerm_federated_identity_credential" "github_production" {

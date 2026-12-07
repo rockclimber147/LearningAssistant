@@ -8,7 +8,12 @@ resource "azurerm_key_vault" "application" {
   soft_delete_retention_days = 7
   purge_protection_enabled   = true
 
-  tags = azurerm_resource_group.application.tags
+  tags = merge(
+    azurerm_resource_group.application.tags,
+    {
+      description = "Stores application runtime secrets read by the backend container app using managed identity."
+    },
+  )
 
   lifecycle {
     prevent_destroy = true

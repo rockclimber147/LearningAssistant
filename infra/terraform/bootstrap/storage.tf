@@ -13,7 +13,12 @@ resource "azurerm_storage_account" "terraform_state" {
   min_tls_version                 = "TLS1_2"
   shared_access_key_enabled       = false
 
-  tags = azurerm_resource_group.terraform_state.tags
+  tags = merge(
+    azurerm_resource_group.terraform_state.tags,
+    {
+      description = "Stores Terraform state blobs for the repository's infrastructure roots."
+    },
+  )
 
   lifecycle {
     prevent_destroy = true

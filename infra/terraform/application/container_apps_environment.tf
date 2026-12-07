@@ -10,5 +10,10 @@ resource "azurerm_container_app_environment" "application" {
     workload_profile_type = "Consumption"
   }
 
-  tags = azurerm_resource_group.application.tags
+  tags = merge(
+    azurerm_resource_group.application.tags,
+    {
+      description = "Hosts the production LearningAssistant frontend and backend Container Apps and routes their internal traffic."
+    },
+  )
 }

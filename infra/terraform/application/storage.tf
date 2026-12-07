@@ -14,7 +14,12 @@ resource "azurerm_storage_account" "application_data" {
   public_network_access_enabled   = true
   shared_access_key_enabled       = true
 
-  tags = azurerm_resource_group.application.tags
+  tags = merge(
+    azurerm_resource_group.application.tags,
+    {
+      description = "Holds Azure Files data shares backing LearningAssistant documents and the trash area."
+    },
+  )
 
   lifecycle {
     prevent_destroy = true

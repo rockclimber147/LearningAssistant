@@ -130,7 +130,9 @@ public sealed class ResourceInventoryService
             data.Id.ToString(),
             data.Name,
             data.ResourceType.ToString(),
-            string.IsNullOrWhiteSpace(data.Location.Name) ? null : data.Location.Name);
+            string.IsNullOrWhiteSpace(data.Location.Name) ? null : data.Location.Name,
+            data.Tags?.ToDictionary(tag => tag.Key, tag => tag.Value)
+                ?? new Dictionary<string, string>());
 
     private static ResourceSummary[] SortResources(IEnumerable<ResourceSummary> resources) =>
         resources

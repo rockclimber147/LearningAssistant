@@ -76,7 +76,12 @@ resource "azurerm_container_app" "frontend" {
     ]
   }
 
-  tags = azurerm_resource_group.application.tags
+  tags = merge(
+    azurerm_resource_group.application.tags,
+    {
+      description = "Serves the Angular LearningAssistant frontend over HTTPS and forwards API traffic to the backend."
+    },
+  )
 }
 
 resource "azurerm_container_app" "backend" {
@@ -217,5 +222,10 @@ resource "azurerm_container_app" "backend" {
     ]
   }
 
-  tags = azurerm_resource_group.application.tags
+  tags = merge(
+    azurerm_resource_group.application.tags,
+    {
+      description = "Runs the LearningAssistant REST API and accesses the docs and trash Azure Files shares."
+    },
+  )
 }

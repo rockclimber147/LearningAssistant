@@ -6,4 +6,5 @@ public sealed record ResourceSummary(
     [property: JsonPropertyName("id")] string Id,
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("type")] string Type,
-    [property: JsonPropertyName("location")] string? Location);
+    [property: JsonPropertyName("location")] string? Location,
+    [property: JsonPropertyName("tags")] IReadOnlyDictionary<string, string> Tags);

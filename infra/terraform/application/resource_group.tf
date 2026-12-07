@@ -4,6 +4,7 @@ resource "azurerm_resource_group" "application" {
 
   tags = {
     application = "learning-assistant"
+    description = "Groups the production LearningAssistant apps, container images, file data, secrets, and telemetry."
     environment = "production"
     managed-by  = "terraform"
   }

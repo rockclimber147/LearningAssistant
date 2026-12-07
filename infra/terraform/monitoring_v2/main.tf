@@ -14,7 +14,7 @@ resource "azurerm_resource_group" "monitoring_v2" {
 
   tags = {
     application = "learning-assistant"
-    description = "Hosts the LearningAssistant monitoring site and read-only inventory API."
+    description = "Groups the Monitoring v2 dashboard, Functions API, deployment storage, and read-only identities."
     environment = "monitoring-v2"
   }
 }
@@ -28,7 +28,12 @@ resource "azurerm_static_web_app" "monitoring_v2" {
 
   preview_environments_enabled = false
 
-  tags = azurerm_resource_group.monitoring_v2.tags
+  tags = merge(
+    azurerm_resource_group.monitoring_v2.tags,
+    {
+      description = "Hosts the Monitoring v2 dashboard for Azure resource inventory, health, and cost."
+    },
+  )
 
   lifecycle {
     ignore_changes = [repository_url, repository_branch]
@@ -47,7 +52,12 @@ resource "azurerm_storage_account" "functions" {
   min_tls_version                 = "TLS1_2"
   allow_nested_items_to_be_public = false
 
-  tags = azurerm_resource_group.monitoring_v2.tags
+  tags = merge(
+    azurerm_resource_group.monitoring_v2.tags,
+    {
+      description = "Provides host and deployment storage for the Monitoring v2 Functions API."
+    },
+  )
 }
 
 resource "azurerm_storage_container" "functions" {
@@ -63,7 +73,12 @@ resource "azurerm_service_plan" "functions" {
   os_type             = "Linux"
   sku_name            = "FC1"
 
-  tags = azurerm_resource_group.monitoring_v2.tags
+  tags = merge(
+    azurerm_resource_group.monitoring_v2.tags,
+    {
+      description = "Provides the Flex Consumption compute plan for the Monitoring v2 Functions API."
+    },
+  )
 }
 
 resource "azurerm_function_app_flex_consumption" "monitoring_v2" {
@@ -125,7 +140,12 @@ resource "azurerm_function_app_flex_consumption" "monitoring_v2" {
     }
   }
 
-  tags = azurerm_resource_group.monitoring_v2.tags
+  tags = merge(
+    azurerm_resource_group.monitoring_v2.tags,
+    {
+      description = "Serves authenticated resource inventory, graph, health, and cost endpoints for Monitoring v2."
+    },
+  )
 }
 
 resource "azurerm_user_assigned_identity" "deployer" {
@@ -133,7 +153,12 @@ resource "azurerm_user_assigned_identity" "deployer" {
   resource_group_name = azurerm_resource_group.monitoring_v2.name
   location            = azurerm_resource_group.monitoring_v2.location
 
-  tags = azurerm_resource_group.monitoring_v2.tags
+  tags = merge(
+    azurerm_resource_group.monitoring_v2.tags,
+    {
+      description = "Federated identity used by GitHub Actions to deploy the Monitoring v2 Functions package."
+    },
+  )
 }
 
 resource "azurerm_user_assigned_identity" "inventory_reader" {
@@ -141,7 +166,12 @@ resource "azurerm_user_assigned_identity" "inventory_reader" {
   resource_group_name = azurerm_resource_group.monitoring_v2.name
   location            = azurerm_resource_group.monitoring_v2.location
 
-  tags = azurerm_resource_group.monitoring_v2.tags
+  tags = merge(
+    azurerm_resource_group.monitoring_v2.tags,
+    {
+      description = "Runtime identity used by Monitoring v2 Functions to read Azure inventory, health, and cost data."
+    },
+  )
 }
 
 resource "azurerm_federated_identity_credential" "github" {
