@@ -10,9 +10,9 @@ describe('ResourceInventoryComponent', () => {
 
     const fixture = TestBed.createComponent(ResourceInventoryComponent);
     fixture.componentRef.setInput('resources', [
-      resource('zeta', 'second', 'Zeta'),
-      resource('alpha', 'later', 'Alpha'),
-      resource('alpha', 'first', 'Alpha'),
+      resource('second', 'Zeta'),
+      resource('later', 'Alpha'),
+      resource('first', 'Alpha'),
     ]);
     fixture.detectChanges();
 
@@ -30,10 +30,7 @@ describe('ResourceInventoryComponent', () => {
       groupRows,
       (row) => row.querySelector('.group-count')?.textContent?.trim() ?? '',
     );
-    const resourceNames = Array.from(
-      resourceButtons,
-      (button) => button.textContent?.trim() ?? '',
-    );
+    const resourceNames = Array.from(resourceButtons, (button) => button.textContent?.trim() ?? '');
 
     expect(groupNames).toEqual(['Alpha', 'Zeta']);
     expect(groupCounts).toEqual(['2', '1']);
@@ -46,7 +43,7 @@ describe('ResourceInventoryComponent', () => {
     }).compileComponents();
 
     const fixture = TestBed.createComponent(ResourceInventoryComponent);
-    const selected = resource('demo', 'demo', 'Demo');
+    const selected = resource('demo', 'Demo');
     fixture.componentRef.setInput('resources', [selected]);
     fixture.detectChanges();
     let emittedResource: ResourceSummary | undefined;
@@ -60,13 +57,9 @@ describe('ResourceInventoryComponent', () => {
   });
 });
 
-function resource(
-  name: string,
-  resourceName: string,
-  resourceGroup: string,
-): ResourceSummary {
+function resource(name: string, resourceGroup: string): ResourceSummary {
   return {
-    id: `/subscriptions/example/resourceGroups/${resourceGroup}/providers/Example/accounts/${resourceName}`,
+    id: `/subscriptions/example/resourceGroups/${resourceGroup}/providers/Example/accounts/${name}`,
     name,
     type: 'Example/accounts',
     location: 'centralus',
