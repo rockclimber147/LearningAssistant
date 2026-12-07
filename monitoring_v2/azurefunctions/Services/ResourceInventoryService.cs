@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Azure.Core;
-using Azure.Identity;
 using Azure.ResourceManager;
 using Azure.ResourceManager.Resources;
 using Microsoft.Extensions.Configuration;
@@ -9,11 +8,12 @@ namespace MonitoringV2.Services;
 
 public sealed class ResourceInventoryService
 {
-    private readonly DefaultAzureCredential credential;
     private readonly ArmClient armClient;
     private readonly SubscriptionResource subscription;
 
-    public ResourceInventoryService(IConfiguration configuration)
+    public ResourceInventoryService(
+        IConfiguration configuration,
+        TokenCredential credential)
     {
         var subscriptionId = configuration["AZURE_SUBSCRIPTION_ID"];
         if (!Guid.TryParse(subscriptionId, out _))
@@ -22,7 +22,6 @@ public sealed class ResourceInventoryService
                 "AZURE_SUBSCRIPTION_ID must contain a valid subscription ID.");
         }
 
-        credential = new DefaultAzureCredential();
         armClient = new ArmClient(credential);
         subscription = armClient.GetSubscriptionResource(
             new ResourceIdentifier($"/subscriptions/{subscriptionId}"));

@@ -2,7 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { Component, Input, signal } from '@angular/core';
 import { vi } from 'vitest';
 import { MonitoringApiService } from './api/monitoring-api.service';
-import type { ResourceGraph } from './api/monitoring-api.service';
+import type {
+  ResourceCost,
+  ResourceGraph,
+  ResourceHealth,
+} from './api/monitoring-api.service';
 import { AuthService } from './auth/auth.service';
 import { App } from './app';
 import { ResourceGraphComponent } from './resource-graph/resource-graph.component';
@@ -23,12 +27,22 @@ class ResourceGraphTestStub {
 describe('App', () => {
   let checkHealth: () => Promise<void>;
   let getResourceGraph: () => Promise<ResourceGraph>;
+  let getResourceHealth: () => Promise<ResourceHealth>;
+  let getResourceCost: () => Promise<ResourceCost>;
   let authStatus: ReturnType<typeof signal<'signedIn' | 'signedOut'>>;
   let signIn: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     checkHealth = async () => {};
     getResourceGraph = async () => ({ nodes: [], edges: [] });
+    getResourceHealth = async () => ({
+      status: 'NotReported',
+      title: 'No health status reported',
+      summary: 'No Resource Health data.',
+      detailedStatus: null,
+      reportedTime: null,
+    });
+    getResourceCost = async () => ({ timeframe: 'MonthToDate', entries: [] });
     authStatus = signal<'signedIn' | 'signedOut'>('signedIn');
     signIn = vi.fn();
 
@@ -40,6 +54,8 @@ describe('App', () => {
           useValue: {
             checkHealth: () => checkHealth(),
             getResourceGraph: () => getResourceGraph(),
+            getResourceHealth: () => getResourceHealth(),
+            getResourceCost: () => getResourceCost(),
           },
         },
         {
@@ -69,6 +85,11 @@ describe('App', () => {
           name: 'demo-account',
           type: 'Example/accounts',
           location: 'centralus',
+          resourceGroup: 'demo',
+          tags: { purpose: 'Example monitoring resource' },
+          kind: null,
+          sku: null,
+          provisioningState: 'Succeeded',
         },
       ],
       edges: [],
@@ -85,6 +106,7 @@ describe('App', () => {
     expect(root.textContent).toContain('/app/data/trash');
     expect(root.textContent).toContain('MSAL token');
     expect(root.textContent).toContain('managed identity Reader');
+    expect(root.textContent).toContain('Cost Management Reader');
     expect(root.querySelector('[role="alert"]')).toBeNull();
 
     root
@@ -94,6 +116,19 @@ describe('App', () => {
 
     expect(root.textContent).toContain('demo-account');
     expect(root.textContent).toContain('1 types discovered');
+
+    root
+      .querySelector<HTMLButtonElement>('.resource-view-switch button:nth-child(3)')
+      ?.click();
+    fixture.detectChanges();
+
+    expect(root.textContent).toContain('demo');
+    root.querySelector<HTMLButtonElement>('.resource-select')?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(root.textContent).toContain('Example monitoring resource');
+    expect(root.textContent).toContain('Azure Resource Health');
   });
 
   it('does not check API health before sign-in', async () => {

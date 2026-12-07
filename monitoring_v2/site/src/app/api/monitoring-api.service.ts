@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -12,6 +12,29 @@ export interface ResourceSummary {
   name: string;
   type: string;
   location: string | null;
+  resourceGroup?: string | null;
+  tags?: Record<string, string>;
+  kind?: string | null;
+  sku?: string | null;
+  provisioningState?: string | null;
+}
+
+export interface ResourceHealth {
+  status: string;
+  title: string | null;
+  summary: string | null;
+  detailedStatus: string | null;
+  reportedTime: string | null;
+}
+
+export interface ResourceCost {
+  timeframe: string;
+  entries: ResourceCostEntry[];
+}
+
+export interface ResourceCostEntry {
+  amount: number;
+  currency: string;
 }
 
 export interface ResourceGraph {
@@ -60,12 +83,39 @@ export class MonitoringApiService {
     return normalizeResourceGraph(response);
   }
 
-  private async request<T>(path: string): Promise<T> {
+  async getResourceHealth(resourceId: string): Promise<ResourceHealth> {
+    const response = await this.request<unknown>(
+      '/resource-health',
+      new HttpParams().set('resourceId', resourceId),
+    );
+
+    if (!isResourceHealthResponse(response)) {
+      throw new Error('The monitoring API returned an invalid resource health response.');
+    }
+
+    return response.health;
+  }
+
+  async getResourceCost(resourceId: string): Promise<ResourceCost> {
+    const response = await this.request<unknown>(
+      '/resource-cost',
+      new HttpParams().set('resourceId', resourceId),
+    );
+
+    if (!isResourceCostResponse(response)) {
+      throw new Error('The monitoring API returned an invalid resource cost response.');
+    }
+
+    return response.cost;
+  }
+
+  private async request<T>(path: string, params?: HttpParams): Promise<T> {
     const accessToken = await this.auth.acquireAccessToken();
     return firstValueFrom(
       this.http.get<T>(`${this.auth.apiBaseUrl}${path}`, {
         cache: 'no-cache',
         headers: { Authorization: `Bearer ${accessToken}` },
+        params,
       }),
     );
   }
@@ -90,7 +140,48 @@ function isResourceSummary(value: unknown): value is ResourceSummary {
     value['name'].length > 0 &&
     typeof value['type'] === 'string' &&
     value['type'].length > 0 &&
-    (value['location'] === null || typeof value['location'] === 'string')
+    (value['location'] === null || typeof value['location'] === 'string') &&
+    isOptionalNullableString(value, 'resourceGroup') &&
+    (value['tags'] === undefined || isStringRecord(value['tags'])) &&
+    isOptionalNullableString(value, 'kind') &&
+    isOptionalNullableString(value, 'sku') &&
+    isOptionalNullableString(value, 'provisioningState')
+  );
+}
+
+function isResourceHealthResponse(
+  value: unknown,
+): value is { health: ResourceHealth } {
+  return (
+    isRecord(value) &&
+    isRecord(value['health']) &&
+    typeof value['health']['status'] === 'string' &&
+    isNullableString(value['health']['title']) &&
+    isNullableString(value['health']['summary']) &&
+    isNullableString(value['health']['detailedStatus']) &&
+    isNullableString(value['health']['reportedTime'])
+  );
+}
+
+function isResourceCostResponse(
+  value: unknown,
+): value is { cost: ResourceCost } {
+  return (
+    isRecord(value) &&
+    isRecord(value['cost']) &&
+    typeof value['cost']['timeframe'] === 'string' &&
+    Array.isArray(value['cost']['entries']) &&
+    value['cost']['entries'].every(isResourceCostEntry)
+  );
+}
+
+function isResourceCostEntry(value: unknown): value is ResourceCostEntry {
+  return (
+    isRecord(value) &&
+    typeof value['amount'] === 'number' &&
+    Number.isFinite(value['amount']) &&
+    typeof value['currency'] === 'string' &&
+    value['currency'].length > 0
   );
 }
 
@@ -145,6 +236,24 @@ function normalizeResourceGraph(graph: ResourceGraph): ResourceGraph {
 
 function isHealthResponse(value: unknown): value is HealthResponse {
   return isRecord(value) && value['status'] === 'ok';
+}
+
+function isOptionalNullableString(
+  value: Record<string, unknown>,
+  key: string,
+): boolean {
+  return value[key] === undefined || isNullableString(value[key]);
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string';
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return (
+    isRecord(value) &&
+    Object.values(value).every((item) => typeof item === 'string')
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

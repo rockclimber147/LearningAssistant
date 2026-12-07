@@ -231,7 +231,7 @@
                 <header class="panel-header">
                   <div>
                     <h2 id="resources-title">Resource inventory</h2>
-                    <p>Resource metadata from Azure Resource Manager</p>
+                    <p>Grouped by resource group · select a resource for its details</p>
                   </div>
                   <span class="panel-count">{{ resourceCount() }} resources</span>
                 </header>
@@ -255,27 +255,24 @@
                     <p>The monitoring identity did not find any resources in this subscription.</p>
                   </div>
                 } @else {
-                  <div class="table-scroll">
-                    <table class="resource-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">NAME</th>
-                          <th scope="col">TYPE</th>
-                          <th scope="col">LOCATION</th>
-                          <th scope="col">RESOURCE ID</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (resource of resources(); track resource.id) {
-                          <tr>
-                            <td class="resource-name">{{ resource.name }}</td>
-                            <td>{{ resource.type }}</td>
-                            <td>{{ resource.location ?? 'Global / not specified' }}</td>
-                            <td class="resource-id">{{ resource.id }}</td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
+                  <div class="inventory-layout">
+                    <app-resource-inventory
+                      [resources]="resources()"
+                      [selectedResourceId]="selectedResource()?.id ?? null"
+                      (resourceSelected)="selectResource($event)"
+                    />
+                    @if (selectedResource(); as resource) {
+                      <app-resource-details
+                        [resource]="resource"
+                        (closed)="closeResourceDetails()"
+                      />
+                    } @else {
+                      <aside class="resource-details-empty">
+                        <span class="empty-state-mark" aria-hidden="true">i</span>
+                        <strong>Select a resource</strong>
+                        <p>View Azure metadata, platform health, and month-to-date cost.</p>
+                      </aside>
+                    }
                   </div>
                 }
               </section>
@@ -293,7 +290,7 @@
           ></span>
           <span>{{ healthStatus() === 'healthy' ? 'API connected' : 'Checking API' }}</span>
         </div>
-        <span class="status-bar-right">Subscription Reader · read-only</span>
+        <span class="status-bar-right">Reader + Cost Management Reader · read-only</span>
       </footer>
     </div>
   }

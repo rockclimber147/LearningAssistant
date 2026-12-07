@@ -1,0 +1,41 @@
+<div class="table-scroll">
+  <table class="resource-table" aria-label="Azure resources grouped by resource group">
+    <thead>
+      <tr>
+        <th scope="col">NAME</th>
+        <th scope="col">TYPE</th>
+        <th scope="col">LOCATION</th>
+        <th scope="col">RESOURCE ID</th>
+      </tr>
+    </thead>
+    @for (group of groups(); track group.name.toLowerCase()) {
+      <tbody>
+        <tr class="resource-group-row">
+          <th colspan="4" scope="rowgroup">
+            <span>{{ group.name }}</span>
+            <span class="group-count">{{ group.resources.length }}</span>
+          </th>
+        </tr>
+        @for (resource of group.resources; track resource.id) {
+          <tr
+            [class.selected]="selectedResourceId()?.toLowerCase() === resource.id.toLowerCase()"
+          >
+            <td class="resource-name">
+              <button
+                class="resource-select"
+                type="button"
+                [attr.aria-pressed]="selectedResourceId()?.toLowerCase() === resource.id.toLowerCase()"
+                (click)="resourceSelected.emit(resource)"
+              >
+                {{ resource.name }}
+              </button>
+            </td>
+            <td>{{ resource.type }}</td>
+            <td>{{ resource.location ?? 'Global / not specified' }}</td>
+            <td class="resource-id">{{ resource.id }}</td>
+          </tr>
+        }
+      </tbody>
+    }
+  </table>
+</div>

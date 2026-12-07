@@ -1,0 +1,144 @@
+<aside class="resource-details" aria-labelledby="resource-details-title">
+  <header class="details-header">
+    <div>
+      <span class="eyebrow">RESOURCE DETAILS</span>
+      <h3 id="resource-details-title">{{ resource.name }}</h3>
+      <p>{{ resource.type }}</p>
+    </div>
+    <button
+      class="close-button"
+      type="button"
+      aria-label="Close resource details"
+      (click)="closed.emit()"
+    >
+      ×
+    </button>
+  </header>
+
+  @if (description; as purpose) {
+    <p class="resource-description">{{ purpose }}</p>
+  } @else {
+    <p class="description-hint">
+      Add a <code>description</code> or <code>purpose</code> Azure tag to document this
+      resource in plain language.
+    </p>
+  }
+
+  <section class="detail-section" aria-labelledby="resource-facts-title">
+    <h4 id="resource-facts-title">Overview</h4>
+    <dl class="resource-facts">
+      <div>
+        <dt>Resource group</dt>
+        <dd>{{ displayResourceGroup }}</dd>
+      </div>
+      <div>
+        <dt>Location</dt>
+        <dd>{{ resource.location ?? 'Global / not specified' }}</dd>
+      </div>
+      @if (resource.kind) {
+        <div>
+          <dt>Kind</dt>
+          <dd>{{ resource.kind }}</dd>
+        </div>
+      }
+      @if (resource.sku) {
+        <div>
+          <dt>SKU</dt>
+          <dd>{{ resource.sku }}</dd>
+        </div>
+      }
+      @if (resource.provisioningState) {
+        <div>
+          <dt>Provisioning state</dt>
+          <dd>{{ resource.provisioningState }}</dd>
+        </div>
+      }
+      <div class="resource-id-fact">
+        <dt>Resource ID</dt>
+        <dd><code>{{ resource.id }}</code></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="detail-section" aria-labelledby="resource-health-title">
+    <div class="section-heading">
+      <div>
+        <h4 id="resource-health-title">Azure Resource Health</h4>
+        <p>Platform availability, when reported for this resource type.</p>
+      </div>
+      @if (healthStatus() === 'loaded' && health(); as currentHealth) {
+        <span
+          class="health-badge"
+          [class.health-available]="currentHealth.status === 'Available'"
+          [class.health-degraded]="currentHealth.status === 'Degraded'"
+          [class.health-unavailable]="currentHealth.status === 'Unavailable'"
+        >
+          {{ currentHealth.status }}
+        </span>
+      }
+    </div>
+    @if (healthStatus() === 'loading') {
+      <p class="insight-state" role="status">Loading health status…</p>
+    } @else if (healthStatus() === 'unavailable') {
+      <p class="insight-error" role="alert">{{ healthError() }}</p>
+    } @else if (health(); as currentHealth) {
+      @if (currentHealth.status === 'NotReported') {
+        <p class="insight-state">{{ currentHealth.summary }}</p>
+      } @else {
+        @if (currentHealth.title) {
+          <p class="insight-title">{{ currentHealth.title }}</p>
+        }
+        @if (currentHealth.summary) {
+          <p class="insight-copy">{{ currentHealth.summary }}</p>
+        }
+        @if (currentHealth.detailedStatus) {
+          <p class="insight-copy">{{ currentHealth.detailedStatus }}</p>
+        }
+        @if (currentHealth.reportedTime) {
+          <p class="insight-meta">Reported {{ currentHealth.reportedTime | date: 'medium' }}</p>
+        }
+      }
+    }
+  </section>
+
+  <section class="detail-section" aria-labelledby="resource-cost-title">
+    <div class="section-heading">
+      <div>
+        <h4 id="resource-cost-title">Cost</h4>
+        <p>Actual cost · month to date</p>
+      </div>
+    </div>
+    @if (costStatus() === 'loading') {
+      <p class="insight-state" role="status">Loading cost data…</p>
+    } @else if (costStatus() === 'unavailable') {
+      <p class="insight-error" role="alert">{{ costError() }}</p>
+    } @else if (cost(); as currentCost) {
+      @if (currentCost.entries.length === 0) {
+        <p class="insight-state">No cost data was reported for this resource this month.</p>
+      } @else {
+        @for (entry of currentCost.entries; track entry.currency) {
+          <p class="cost-amount">
+            {{ entry.amount | number: '1.2-4' }} <span>{{ entry.currency }}</span>
+          </p>
+        }
+      }
+      <p class="insight-meta">Source: Azure Cost Management · {{ currentCost.timeframe }}</p>
+    }
+  </section>
+
+  <section class="detail-section" aria-labelledby="resource-tags-title">
+    <h4 id="resource-tags-title">Azure tags</h4>
+    @if (tags.length === 0) {
+      <p class="insight-state">No tags are set on this resource.</p>
+    } @else {
+      <dl class="resource-tags">
+        @for (tag of tags; track tag[0]) {
+          <div>
+            <dt>{{ tag[0] }}</dt>
+            <dd>{{ tag[1] }}</dd>
+          </div>
+        }
+      </dl>
+    }
+  </section>
+</aside>

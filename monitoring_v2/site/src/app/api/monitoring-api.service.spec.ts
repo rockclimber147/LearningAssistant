@@ -93,6 +93,52 @@ describe('MonitoringApiService', () => {
     await expect(inventoryRequest).rejects.toThrow('invalid resources response');
   });
 
+  it('loads Resource Health for the selected resource', async () => {
+    const resourceId =
+      '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo';
+    const healthRequest = service.getResourceHealth(resourceId);
+    const health = await waitForRequest(
+      httpTesting,
+      'https://monitor.example.test/api/resource-health',
+      { resourceId },
+    );
+    expect(health.request.headers.get('Authorization')).toBe('Bearer test-access-token');
+    health.flush({
+      health: {
+        status: 'Available',
+        title: 'Available',
+        summary: null,
+        detailedStatus: null,
+        reportedTime: null,
+      },
+    });
+
+    await expect(healthRequest).resolves.toMatchObject({ status: 'Available' });
+  });
+
+  it('loads month-to-date cost for the selected resource', async () => {
+    const resourceId =
+      '/subscriptions/example/resourceGroups/demo/providers/Example/accounts/demo';
+    const costRequest = service.getResourceCost(resourceId);
+    const cost = await waitForRequest(
+      httpTesting,
+      'https://monitor.example.test/api/resource-cost',
+      { resourceId },
+    );
+    expect(cost.request.headers.get('Authorization')).toBe('Bearer test-access-token');
+    cost.flush({
+      cost: {
+        timeframe: 'MonthToDate',
+        entries: [{ amount: 12.5, currency: 'USD' }],
+      },
+    });
+
+    await expect(costRequest).resolves.toEqual({
+      timeframe: 'MonthToDate',
+      entries: [{ amount: 12.5, currency: 'USD' }],
+    });
+  });
+
   it('normalizes resource graph edges to canonical ARM node IDs', async () => {
     const graphRequest = service.getResourceGraph();
     const graph = await waitForRequest(
@@ -181,10 +227,16 @@ describe('MonitoringApiService', () => {
 async function waitForRequest(
   httpTesting: HttpTestingController,
   url: string,
+  params: Record<string, string> = {},
 ): Promise<TestRequest> {
   let request: TestRequest | undefined;
   await vi.waitFor(() => {
-    request = httpTesting.expectOne(url);
+    request = httpTesting.expectOne((candidate) =>
+      candidate.url === url &&
+      Object.entries(params).every(
+        ([name, value]) => candidate.params.get(name) === value,
+      ),
+    );
   });
 
   if (!request) {

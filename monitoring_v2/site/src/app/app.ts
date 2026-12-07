@@ -15,7 +15,9 @@ import type {
 } from './api/monitoring-api.service';
 import { AuthService } from './auth/auth.service';
 import { APPLICATION_FLOW_GRAPH } from './data/application-flow-graph';
+import { ResourceDetailsComponent } from './resource-details/resource-details.component';
 import { ResourceGraphComponent } from './resource-graph/resource-graph.component';
+import { ResourceInventoryComponent } from './resource-inventory/resource-inventory.component';
 
 type HealthStatus = 'checking' | 'healthy' | 'unavailable';
 type ResourceStatus = 'loading' | 'loaded' | 'unavailable';
@@ -23,7 +25,11 @@ type ResourceView = 'architecture' | 'graph' | 'inventory';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ResourceGraphComponent],
+  imports: [
+    ResourceDetailsComponent,
+    ResourceGraphComponent,
+    ResourceInventoryComponent,
+  ],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -41,6 +47,7 @@ export class App {
   protected readonly resourceStatus = signal<ResourceStatus>('loading');
   protected readonly resourceError = signal<string | null>(null);
   protected readonly resources = signal<ResourceSummary[]>([]);
+  protected readonly selectedResource = signal<ResourceSummary | null>(null);
   protected readonly resourceGraph = signal<ResourceGraph | null>(null);
   protected readonly applicationFlowGraph = APPLICATION_FLOW_GRAPH;
   protected readonly resourceView = signal<ResourceView>('architecture');
@@ -79,6 +86,14 @@ export class App {
     this.resourceView.set(view);
   }
 
+  protected selectResource(resource: ResourceSummary): void {
+    this.selectedResource.set(resource);
+  }
+
+  protected closeResourceDetails(): void {
+    this.selectedResource.set(null);
+  }
+
   protected async refreshDashboard(): Promise<void> {
     await Promise.all([this.checkHealth(), this.loadResources()]);
   }
@@ -113,6 +128,14 @@ export class App {
       const graph = await this.monitoringApi.getResourceGraph();
       this.resourceGraph.set(graph);
       this.resources.set(graph.nodes);
+      const selectedResourceId = this.selectedResource()?.id.toLowerCase();
+      this.selectedResource.set(
+        selectedResourceId
+          ? graph.nodes.find(
+              (resource) => resource.id.toLowerCase() === selectedResourceId,
+            ) ?? null
+          : null,
+      );
       this.resourceStatus.set('loaded');
       this.lastUpdated.set(new Date().toLocaleTimeString());
     } catch (error) {

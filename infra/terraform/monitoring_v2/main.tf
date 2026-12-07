@@ -14,6 +14,7 @@ resource "azurerm_resource_group" "monitoring_v2" {
 
   tags = {
     application = "learning-assistant"
+    description = "Hosts the LearningAssistant monitoring site and read-only inventory API."
     environment = "monitoring-v2"
   }
 }
@@ -161,6 +162,13 @@ resource "azurerm_role_assignment" "deployer" {
 resource "azurerm_role_assignment" "monitoring_reader" {
   scope                = "/subscriptions/${data.azurerm_client_config.current.subscription_id}"
   role_definition_name = "Reader"
+  principal_id         = azurerm_user_assigned_identity.inventory_reader.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "monitoring_cost_reader" {
+  scope                = "/subscriptions/${data.azurerm_client_config.current.subscription_id}"
+  role_definition_name = "Cost Management Reader"
   principal_id         = azurerm_user_assigned_identity.inventory_reader.principal_id
   principal_type       = "ServicePrincipal"
 }

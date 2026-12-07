@@ -44,6 +44,18 @@ export const APPLICATION_FLOW_GRAPH: ResourceGraph = {
       type: 'Azure subscription control plane',
       location: null,
     },
+    {
+      id: 'azure-resource-health',
+      name: 'Azure Resource Health',
+      type: 'Platform availability status API',
+      location: null,
+    },
+    {
+      id: 'azure-cost-management',
+      name: 'Azure Cost Management',
+      type: 'Month-to-date actual cost API',
+      location: null,
+    },
   ],
   edges: [
     {
@@ -70,6 +82,16 @@ export const APPLICATION_FLOW_GRAPH: ResourceGraph = {
       source: 'monitoring-api',
       target: 'azure-resource-manager',
       relationship: 'Queries inventory · managed identity Reader',
+    },
+    {
+      source: 'monitoring-api',
+      target: 'azure-resource-health',
+      relationship: 'Loads selected resource health · managed identity Reader',
+    },
+    {
+      source: 'monitoring-api',
+      target: 'azure-cost-management',
+      relationship: 'Loads selected resource cost · Cost Management Reader',
     },
   ],
 };
