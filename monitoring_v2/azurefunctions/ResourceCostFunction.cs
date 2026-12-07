@@ -31,6 +31,15 @@ public class ResourceCostFunction(
             var cost = await insights.GetCostAsync(resourceId, cancellationToken);
             return CreateJsonResponse(request, HttpStatusCode.OK, new { cost });
         }
+        catch (HttpRequestException exception) when (
+            exception.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            logger.LogWarning(exception, "Azure Cost Management rate-limited the request for {ResourceId}.", resourceId);
+            return CreateJsonResponse(
+                request,
+                HttpStatusCode.TooManyRequests,
+                new { error = "Azure Cost Management is temporarily rate-limiting requests. Try again shortly." });
+        }
         catch (Exception exception) when (
             exception is HttpRequestException or AuthenticationFailedException or JsonException)
         {

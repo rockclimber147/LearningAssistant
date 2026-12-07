@@ -2,6 +2,14 @@ data "azurerm_client_config" "current" {}
 
 data "azuread_client_config" "current" {}
 
+resource "azurerm_resource_provider_registration" "resource_health" {
+  name = "Microsoft.ResourceHealth"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "random_string" "suffix" {
   length  = 8
   special = false

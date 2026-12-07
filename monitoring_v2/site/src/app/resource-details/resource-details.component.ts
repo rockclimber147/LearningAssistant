@@ -146,6 +146,10 @@ function getInsightErrorMessage(error: unknown, fallback: string): string {
       return 'The monitoring identity is not authorized to read this resource insight.';
     }
 
+    if (error.status === 429) {
+      return 'Azure is temporarily rate-limiting insight requests. Try again shortly.';
+    }
+
     return `${fallback} (HTTP ${error.status}).`;
   }
 

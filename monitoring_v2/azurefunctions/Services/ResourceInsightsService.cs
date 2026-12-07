@@ -61,6 +61,17 @@ public sealed class ResourceInsightsService
                 null);
         }
 
+        if (response.StatusCode == HttpStatusCode.UnprocessableEntity &&
+            await IsUnsupportedResourceTypeAsync(response.Content, cancellationToken))
+        {
+            return new ResourceHealthSummary(
+                "NotReported",
+                "Unsupported resource type",
+                "Azure Resource Health does not support this resource type.",
+                null,
+                null);
+        }
+
         response.EnsureSuccessStatusCode();
         using var document = await JsonDocument.ParseAsync(
             await response.Content.ReadAsStreamAsync(cancellationToken),
@@ -224,6 +235,19 @@ public sealed class ResourceInsightsService
             "/",
             resourceId.Split('/', StringSplitOptions.RemoveEmptyEntries)
                 .Select(Uri.EscapeDataString));
+
+    private static async Task<bool> IsUnsupportedResourceTypeAsync(
+        HttpContent content,
+        CancellationToken cancellationToken)
+    {
+        using var document = await JsonDocument.ParseAsync(
+            await content.ReadAsStreamAsync(cancellationToken),
+            cancellationToken: cancellationToken);
+        return document.RootElement.ValueKind == JsonValueKind.Object &&
+            document.RootElement.TryGetProperty("code", out var code) &&
+            code.ValueKind == JsonValueKind.String &&
+            string.Equals(code.GetString(), "UnsupportedResourceType", StringComparison.Ordinal);
+    }
 
     private static string GetRequiredString(JsonElement element, string propertyName) =>
         GetOptionalString(element, propertyName)

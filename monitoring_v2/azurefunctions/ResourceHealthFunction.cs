@@ -31,6 +31,15 @@ public class ResourceHealthFunction(
             var health = await insights.GetHealthAsync(resourceId, cancellationToken);
             return CreateJsonResponse(request, HttpStatusCode.OK, new { health });
         }
+        catch (HttpRequestException exception) when (
+            exception.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            logger.LogWarning(exception, "Azure Resource Health rate-limited the request for {ResourceId}.", resourceId);
+            return CreateJsonResponse(
+                request,
+                HttpStatusCode.TooManyRequests,
+                new { error = "Azure Resource Health is temporarily rate-limiting requests. Try again shortly." });
+        }
         catch (Exception exception) when (
             exception is HttpRequestException or AuthenticationFailedException or JsonException)
         {

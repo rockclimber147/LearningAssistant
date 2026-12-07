@@ -6,7 +6,7 @@ The .NET 8 isolated-worker API and Angular monitoring site are maintained togeth
 
 `GET /api/health` returns `{"status":"ok"}`, `GET /api/ping` is a smoke check, and authenticated `GET /api/resources` returns resource IDs, names, types, locations, resource groups, tags, SKU, kind, and provisioning state. `GET /api/resource-graph` returns those safe resource summaries as graph nodes plus edges only when an ARM property, `ManagedBy` value, or user-assigned identity explicitly references another resource in the inventory. Raw resource properties and configuration are not returned.
 
-The inventory groups resources by resource group. Selecting a resource calls `GET /api/resource-health?resourceId=...` and `GET /api/resource-cost?resourceId=...` to load Azure Resource Health and current-month actual cost on demand. Both endpoints accept only resource IDs within the configured subscription. Resource Health only reports on supported resources, so some resources show “Not reported.” Cost data requires the monitoring identity's subscription-level **Cost Management Reader** role; the Terraform plan adds that read-only role alongside **Reader**.
+The inventory groups resources by resource group. Selecting a resource calls `GET /api/resource-health?resourceId=...` and `GET /api/resource-cost?resourceId=...` to load Azure Resource Health and current-month actual cost on demand. Both endpoints accept only resource IDs within the configured subscription. Resource Health only reports on supported resources, so unsupported types such as Azure Container Apps show “Not reported.” Azure Cost Management can throttle queries; the API reports HTTP 429 so the dashboard can distinguish throttling from a gateway failure. Cost data requires the monitoring identity's subscription-level **Cost Management Reader** role; the Terraform plan adds that read-only role alongside **Reader**.
 
 Resource purpose is intentionally metadata-driven rather than mapped from resource type names. The Terraform roots for the deployed application, Terraform state storage, and Monitoring v2 assign a resource-specific `description` tag to each taggable top-level resource; resource-group tags provide shared context. The detail view displays all tags and highlights `description` or `purpose` when present. Some child resources, such as file shares, role assignments, and federated credentials, do not support Azure tags through their current Terraform resource types. Tags are ordinary Azure metadata, not a place for secrets. After reviewing and applying the Terraform plans and deploying the Functions API update, refresh the inventory; tag-only changes do not require a separate static-site deployment.
 
@@ -23,6 +23,8 @@ $env:TF_VAR_entra_tenant_id = az account show --query tenantId --output tsv
 Run Terraform from the intended Entra user account. Its object ID is used to restrict API access to that account. The first sign-in may ask you to consent to the monitoring API permission.
 
 The inventory Function uses `DefaultAzureCredential`. Azure hosting selects the dedicated user-assigned identity attached by Terraform; for local execution, set `AZURE_SUBSCRIPTION_ID` and sign in with Azure CLI.
+
+Terraform registers the subscription-level `Microsoft.ResourceHealth` provider required by the Resource Health API. The registration is protected from accidental destruction because unregistering it could affect other subscription workloads.
 
 ## Deploy the frontend
 
@@ -55,4 +57,4 @@ The **Deploy monitoring v2** workflow publishes the C# project and deploys it wi
 
 Terraform attaches the dedicated inventory identity to the Function App and selects it through `AZURE_CLIENT_ID`. Verify that an unauthenticated request to `/api/resources` receives HTTP 401. Then open the Static Web App, sign in, and confirm the resource inventory loads.
 
-To remove the v2 resources later, run `terraform destroy` from `infra/terraform/monitoring_v2` after reviewing the plan. This does not destroy the shared Terraform state storage account.
+To remove the v2 resources later, review the `terraform destroy` plan from `infra/terraform/monitoring_v2`. The subscription-wide Resource Health provider registration is protected from destruction, so a full destroy requires deliberately removing that registration resource and its safeguard first; unregistering it could affect other subscription workloads. The shared Terraform state storage account is not destroyed by this root.
